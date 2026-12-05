@@ -28,8 +28,8 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative}
-@supports (height:100dvh){.app{height:100dvh}}
+.app{position:fixed;left:0;top:0;width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-callout:none}
 
 /* Üst çubuk */
 .top{position:relative;z-index:20;display:flex;align-items:center;gap:8px;
@@ -58,8 +58,8 @@ button{cursor:pointer;border:0;background:none}
 .stage{position:relative;overflow:auto;overscroll-behavior:contain;display:flex;
   padding:10px calc(var(--sr) + 10px) 10px calc(var(--sl) + 10px);
   touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;background:var(--bg)}
-.sheet{margin:auto;flex:none;line-height:0}
-.sheet canvas{display:block;background:#fff;border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
+.sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:#fff;border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
+.sheet canvas{position:absolute;top:0;display:block;background:#fff}
 .loadbar{position:absolute;left:0;top:0;right:0;height:2px;overflow:hidden;opacity:0;transition:opacity .15s;pointer-events:none}
 .loadbar.on{opacity:1}
 .loadbar::before{content:"";position:absolute;inset:0;width:35%;background:var(--accent);animation:slide 1s ease-in-out infinite}
@@ -119,6 +119,10 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{min-height:48px;border-radius:12px;background:var(--bar2);padding:6px 10px;font-size:15px;line-height:1.25}
 .seg button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-2px}
+.cuz-detail{margin-top:12px;padding:10px;border-radius:14px;background:var(--bar2)}
+.cuz-detail[hidden]{display:none}
+.cuz-detail .btn{width:100%;margin-bottom:6px}
+.cuz-detail .slist button:active{background:var(--bar)}
 .hint{margin:8px 4px 0;color:var(--muted);font-size:14px}
 
 @media (prefers-reduced-motion:reduce){.loadbar::before{animation:none;width:100%;opacity:.6}}
@@ -177,6 +181,7 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
     <div class="panel-body">
       <h3>Cüzler</h3>
       <div class="cuz-grid" id="cuzGrid"></div>
+      <div class="cuz-detail" id="cuzDetail" hidden></div>
       <h3>Sureler</h3>
       <ol class="slist" id="slist"></ol>
       <h3>Sayfa çevirme yönü</h3>
@@ -262,6 +267,31 @@ function fit(v1){
   w=Math.max(w,120);
   return {w:Math.floor(w), h:Math.floor(w*ratio)};
 }
+/* Çerçevenin sayfa içindeki yatay konumunu bulur; ortalamak için gereken kaymayı (css px) verir */
+function frameShift(cv,cssW){
+  var W=Math.min(600,cv.width), H=Math.max(1,Math.round(cv.height*W/cv.width));
+  var sm=document.createElement('canvas'); sm.width=W; sm.height=H;
+  var c=sm.getContext('2d'); c.drawImage(cv,0,0,W,H);
+  var d=c.getImageData(0,0,W,H).data, cols=new Int32Array(W);
+  for(var y=0;y<H;y++){ for(var x=0;x<W;x++){
+    var i=(y*W+x)*4, r=d[i], g=d[i+1], b=d[i+2];
+    if(r>130&&r<215&&g>60&&g<130&&b>40&&b<115&&r-b>60&&r-g>40) cols[x]++;
+  } }
+  var l=-1, rt=-1;
+  for(var x2=0;x2<W;x2++){ if(cols[x2]>H*0.45){ if(l<0) l=x2; rt=x2; } }
+  if(l<0 || rt-l<W*0.5) return 0;
+  var dx=(W/2-(l+rt+1)/2)/W*cssW;
+  return Math.abs(dx)>cssW*0.08?0:dx;
+}
+function layoutSheet(cv,size,dx){
+  var cs=getComputedStyle(stage);
+  var aw=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  var pad=Math.abs(dx), sw=size.w+2*pad, k=sw>aw?aw/sw:1;
+  var w=size.w*k, h=size.h*k;
+  cv.style.width=w+'px'; cv.style.height=h+'px'; cv.style.left=((pad+dx)*k)+'px';
+  sheet.style.width=Math.floor(sw*k)+'px'; sheet.style.height=Math.floor(h)+'px';
+  sheet.replaceChildren(cv);
+}
 async function render(g){
   var my=++seq;
   loading(true); $('error').hidden=true;
@@ -280,7 +310,8 @@ async function render(g){
     task=page.render({canvasContext:cv.getContext('2d'),viewport:vp});
     await task.promise;
     if(my!==seq) return;
-    sheet.replaceChildren(cv);
+    var dx=0; try{ dx=frameShift(cv,size.w); }catch(e){ dx=0; }
+    layoutSheet(cv,size,dx);
     stage.scrollTo(0,0);
     loading(false);
     if(cf[1]>=cf[0]*0+18 && cf[0]<30){ getDoc(cf[0]+1).catch(function(){}); }
@@ -399,7 +430,31 @@ $('btnExit').addEventListener('click',function(){ setReading(false); });
 
 /* ---------- Menü ---------- */
 var menu=$('menu');
-function openMenu(){ menu.hidden=false; updateUI(); var cur=$('slist').querySelector('[aria-current="true"]'); if(cur) cur.scrollIntoView({block:'center'}); }
+function openMenu(){ menu.hidden=false; updateUI(); $('cuzDetail').hidden=true; var pb=menu.querySelector('.panel-body'); if(pb) pb.scrollTop=0; }
+function showCuz(c){
+  var box=$('cuzDetail'); box.innerHTML=''; box.hidden=false;
+  Array.prototype.forEach.call($('cuzGrid').children,function(b){ b.setAttribute('aria-current', String(+b.dataset.c===c)); });
+  var start=cuzStart(c), end=c===30?LAST:cuzStart(c+1)-1;
+  var head=document.createElement('button'); head.type='button'; head.className='btn'; head.textContent=c+'. Cüzün başına git';
+  head.addEventListener('click',function(){ closeMenu(); go(start); });
+  box.appendChild(head);
+  var list=[], cont=null;
+  S.forEach(function(s){ if(s.g<start) cont=s; });
+  var atTop=S.some(function(s){ return s.g===start && s.top; });
+  if(cont && !atTop) list.push({s:cont,g:start,tag:'devam'});
+  S.forEach(function(s){ if(s.g>=start && s.g<=end) list.push({s:s,g:s.g}); });
+  var ul=document.createElement('ul'); ul.className='slist';
+  list.forEach(function(it){
+    var li=document.createElement('li'), b=document.createElement('button'); b.type='button';
+    b.innerHTML='<span class="n"></span><span class="nm"></span><span class="pg"></span>';
+    b.children[0].textContent=it.s.n; b.children[1].textContent=it.s.name;
+    b.children[2].textContent=(it.tag?'devam · ':'')+'s. '+it.g;
+    b.addEventListener('click',function(){ closeMenu(); go(it.g); });
+    li.appendChild(b); ul.appendChild(li);
+  });
+  box.appendChild(ul);
+  box.scrollIntoView({block:'nearest'});
+}
 function closeMenu(){ menu.hidden=true; }
 $('btnMenu').addEventListener('click',openMenu);
 menu.addEventListener('click',function(e){ if(e.target.closest('[data-close]')) closeMenu(); });
@@ -408,7 +463,7 @@ menu.addEventListener('click',function(e){ if(e.target.closest('[data-close]')) 
   for(var c=1;c<=30;c++){
     var b=document.createElement('button'); b.type='button'; b.textContent=c; b.dataset.c=c;
     b.setAttribute('aria-label',c+'. cüz');
-    b.addEventListener('click',(function(c){return function(){ closeMenu(); go(cuzStart(c)); };})(c));
+    b.addEventListener('click',(function(c){return function(){ showCuz(c); };})(c));
     grid.appendChild(b);
   }
   var ol=$('slist');
@@ -456,10 +511,31 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='f'||e.key==='F'){ setReading(!state.reading); }
 });
 
-var rt=null;
-function relayout(){ clearTimeout(rt); rt=setTimeout(function(){ render(state.g); },180); }
+var rt=null, rt2=null;
+function setH(){ $('app').style.height=window.innerHeight+'px'; }
+function relayout(){
+  setH();
+  clearTimeout(rt); rt=setTimeout(function(){ setH(); render(state.g); },150);
+  clearTimeout(rt2); rt2=setTimeout(function(){ setH(); render(state.g); },500);
+}
 window.addEventListener('resize',relayout);
 window.addEventListener('orientationchange',relayout);
+if(window.visualViewport) window.visualViewport.addEventListener('resize',setH);
+setH();
+
+/* Çift dokunma yakınlaştırmasını engelle (iki parmakla büyütme çalışır) */
+var lastTap=0;
+function noDouble(el){
+  el.addEventListener('touchend',function(e){
+    if(e.touches.length>0 || e.changedTouches.length>1) return;
+    var t=e.target; if(!t.closest || t.closest('input')) return;
+    var now=Date.now(), dbl=now-lastTap<400; lastTap=now;
+    var b=t.closest('button');
+    if(b && el!==stage){ if(e.cancelable){ e.preventDefault(); if(!b.disabled) b.click(); } }
+    else if(dbl && e.cancelable){ e.preventDefault(); }
+  },{passive:false});
+}
+noDouble(stage); noDouble(document.querySelector('.bottom')); noDouble(document.querySelector('.top'));
 $('retry').addEventListener('click',function(){ render(state.g); });
 
 /* ---------- Başlangıç ---------- */

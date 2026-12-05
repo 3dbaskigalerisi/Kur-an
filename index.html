@@ -267,40 +267,29 @@ function fit(v1){
   w=Math.max(w,120);
   return {w:Math.floor(w), h:Math.floor(w*ratio)};
 }
-/* Çerçevenin sayfa içindeki konumunu bulur (sayfa boyutuna oranla) */
-function frameBox(cv){
+/* Çerçevenin sayfa içindeki yatay konumunu bulur; ortalamak için gereken kaymayı (css px) verir */
+function frameShift(cv,cssW){
   var W=Math.min(600,cv.width), H=Math.max(1,Math.round(cv.height*W/cv.width));
   var sm=document.createElement('canvas'); sm.width=W; sm.height=H;
   var c=sm.getContext('2d'); c.drawImage(cv,0,0,W,H);
-  var d=c.getImageData(0,0,W,H).data, cols=new Int32Array(W), rows=new Int32Array(H);
+  var d=c.getImageData(0,0,W,H).data, cols=new Int32Array(W);
   for(var y=0;y<H;y++){ for(var x=0;x<W;x++){
     var i=(y*W+x)*4, r=d[i], g=d[i+1], b=d[i+2];
-    if(r>130&&r<215&&g>60&&g<130&&b>40&&b<115&&r-b>60&&r-g>40){ cols[x]++; rows[y]++; }
+    if(r>130&&r<215&&g>60&&g<130&&b>40&&b<115&&r-b>60&&r-g>40) cols[x]++;
   } }
-  var l=-1,rt=-1,t=-1,bt=-1,k;
-  for(k=0;k<W;k++){ if(cols[k]>H*0.45){ if(l<0) l=k; rt=k; } }
-  for(k=0;k<H;k++){ if(rows[k]>W*0.40){ if(t<0) t=k; bt=k; } }
-  if(l<0||t<0||rt-l<W*0.5||bt-t<H*0.5) return null;
-  return {l:l/W, r:(rt+1)/W, t:t/H, b:(bt+1)/H};
+  var l=-1, rt=-1;
+  for(var x2=0;x2<W;x2++){ if(cols[x2]>H*0.45){ if(l<0) l=x2; rt=x2; } }
+  if(l<0 || rt-l<W*0.5) return 0;
+  var dx=(W/2-(l+rt+1)/2)/W*cssW;
+  return Math.abs(dx)>cssW*0.08?0:dx;
 }
-/* Çerçeve her sayfada aynı boyda ve ortada olsun; kenarlarda secde işaretleri için pay kalır */
-function layoutSheet(cv,size,fb){
+function layoutSheet(cv,size,dx){
   var cs=getComputedStyle(stage);
   var aw=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  var ah=stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  var Wc=size.w, Hc=size.h, cw=Wc, ch=Hc, left=0, sw=Wc;
-  if(fb){
-    var land=(aw>ah*1.05 && ah<600);
-    var fw=(fb.r-fb.l)*Wc;
-    var sc=(aw*0.86)/fw;
-    if(land){ sc=Math.min(sc,1100/Wc); } else { sc=Math.min(sc, ah/Hc); }
-    cw=Wc*sc; ch=Hc*sc;
-    var frameW=(fb.r-fb.l)*cw;
-    sw=Math.min(aw, frameW/0.86);
-    left=sw/2-((fb.l+fb.r)/2)*cw;
-  }
-  cv.style.width=cw+'px'; cv.style.height=ch+'px'; cv.style.left=left+'px';
-  sheet.style.width=Math.floor(sw)+'px'; sheet.style.height=Math.floor(ch)+'px';
+  var pad=Math.abs(dx), sw=size.w+2*pad, k=sw>aw?aw/sw:1;
+  var w=size.w*k, h=size.h*k;
+  cv.style.width=w+'px'; cv.style.height=h+'px'; cv.style.left=((pad+dx)*k)+'px';
+  sheet.style.width=Math.floor(sw*k)+'px'; sheet.style.height=Math.floor(h)+'px';
   sheet.replaceChildren(cv);
 }
 async function render(g){
@@ -321,8 +310,8 @@ async function render(g){
     task=page.render({canvasContext:cv.getContext('2d'),viewport:vp});
     await task.promise;
     if(my!==seq) return;
-    var fb=null; try{ fb=frameBox(cv); }catch(e){ fb=null; }
-    layoutSheet(cv,size,fb);
+    var dx=0; try{ dx=frameShift(cv,size.w); }catch(e){ dx=0; }
+    layoutSheet(cv,size,dx);
     stage.scrollTo(0,0);
     loading(false);
     if(cf[1]>=cf[0]*0+18 && cf[0]<30){ getDoc(cf[0]+1).catch(function(){}); }

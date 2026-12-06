@@ -59,7 +59,7 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
   padding:10px calc(var(--sr) + 10px) 10px calc(var(--sl) + 10px);
   touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;background:var(--bg)}
 .sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:#fff;border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
-.sheet canvas{position:absolute;top:0;display:block;background:#fff}
+.sheet canvas{position:absolute;top:0;display:block;background:#fff;filter:contrast(1.12)}
 .loadbar{position:absolute;left:0;top:0;right:0;height:2px;overflow:hidden;opacity:0;transition:opacity .15s;pointer-events:none}
 .loadbar.on{opacity:1}
 .loadbar::before{content:"";position:absolute;inset:0;width:35%;background:var(--accent);animation:slide 1s ease-in-out infinite}
@@ -293,7 +293,10 @@ async function render(g,keep){
     if(my!==seq) return;
     var v1=page.getViewport({scale:1}), size=fit(v1);
     var zoom=(window.visualViewport&&window.visualViewport.scale)||1; if(zoom<1) zoom=1; lastZ=zoom;
-    var qlt=Math.min((window.devicePixelRatio||1)*2.5*zoom,12);
+    var csx=getComputedStyle(stage), aw0=stage.clientWidth-parseFloat(csx.paddingLeft)-parseFloat(csx.paddingRight);
+    var sw0=size.w*(1+2*FRAME_OFF), kk=sw0>aw0?aw0/sw0:1;
+    /* ekran pikselinin tam 2 katı: tarayıcı küçültürken tam sayı oranla örnekler, yumuşatmaz */
+    var qlt=Math.min((window.devicePixelRatio||1)*zoom*2/kk,14);
     while(size.w*size.h*qlt*qlt>14e6) qlt*=0.9;   /* iOS tuval sınırı ~16,7 milyon piksel */
     var vp=page.getViewport({scale:size.w*qlt/v1.width});
     var cv=document.createElement('canvas');

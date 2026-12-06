@@ -85,6 +85,32 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
   font-size:16px;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;padding:0}
 .where-sub input:focus{border-color:var(--accent);outline:none}
 
+/* Ana ekran */
+.home{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;overscroll-behavior:contain;
+  padding:calc(var(--st) + 14px) calc(var(--sr) + 14px) calc(var(--sb) + 20px) calc(var(--sl) + 14px)}
+.home[hidden]{display:none}
+.home-in{max-width:520px;margin:0 auto}
+.h-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.h-city{font-size:20px;font-weight:600}
+.h-card{background:#1b1b1d;border-radius:24px;padding:18px 16px 16px;text-align:center}
+.h-name{font-size:28px;font-weight:600}
+.h-sub{margin-top:14px;font-size:15px;color:var(--text)}
+.h-clock{margin:6px 0 10px;font:600 64px/1 ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.h-clock small{font-size:26px;font-weight:500;margin-left:4px}
+.h-dates{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin:12px 4px 14px}
+.h-times{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;text-align:center}
+.h-times div{font-size:13px;color:var(--text)}
+.h-times b{display:block;font-size:17px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+.h-times .on{color:#2aa8e0}
+.h-msg{margin:10px 0 0;color:var(--muted);font-size:14px;text-align:center}
+.h-book{display:flex;align-items:center;gap:16px;width:100%;margin-top:16px;padding:14px 16px;border-radius:20px;
+  background:linear-gradient(135deg,#1d3a4a,#14262f);border:1px solid var(--line);text-align:left}
+.h-book:active{filter:brightness(1.2)}
+.h-book svg{flex:none;width:64px;height:64px}
+.h-book b{display:block;font-family:var(--serif);font-size:22px;font-weight:600}
+.h-book span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.nav-home{flex:none}
+
 /* Sesli okuma */
 .play{grid-column:2;grid-row:2;justify-self:center;margin-top:5px;height:26px;padding:0 12px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
 .play svg{width:14px;height:14px;flex:none}
@@ -147,8 +173,32 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 </style>
 </head>
 <body>
+<section class="home" id="home" aria-label="Ana ekran">
+  <div class="home-in">
+    <div class="h-top"><div class="h-city">Adana</div></div>
+    <div class="h-card">
+      <div class="h-name" id="hName">…</div>
+      <div class="h-sub" id="hSub">Vakit bilgisi alınıyor</div>
+      <div class="h-clock" id="hClock">--:--<small>:--</small></div>
+      <div class="h-dates"><span id="hDate"></span><span id="hHijri"></span></div>
+      <div class="h-times" id="hTimes"></div>
+      <p class="h-msg" id="hMsg" hidden></p>
+    </div>
+    <button class="h-book" id="hBook" type="button" aria-label="Kur’ân-ı Kerîm’i aç">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#dcb56c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M32 14c-6-4-14-5-24-4v38c10-1 18 0 24 4 6-4 14-5 24-4V10c-10-1-18 0-24 4z" fill="#0d1a22"/>
+        <path d="M32 14v38"/><path d="M14 20c5 0 9 1 13 3M14 28c5 0 9 1 13 3M14 36c5 0 9 1 13 3M50 20c-5 0-9 1-13 3M50 28c-5 0-9 1-13 3M50 36c-5 0-9 1-13 3" stroke-width="1.6"/>
+      </svg>
+      <div><b>Kur’ân-ı Kerîm</b><span>Mushaf sayfalarını aç</span></div>
+    </button>
+  </div>
+</section>
+
 <div class="app" id="app">
   <header class="top">
+    <button class="icon" id="btnHome" aria-label="Ana ekrana dön">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>
+    </button>
     <button class="icon" id="btnMenu" aria-label="Menü: cüzler ve sureler">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -450,6 +500,75 @@ q.addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){ if(!results.hidden && !e.target.closest('.search')) closeResults(); });
 
+/* ---------- Ana ekran: vakitler ---------- */
+var ILCE=9146;   /* Adana (Diyanet) */
+var home=$('home'), vk=null, vkTimer=null;
+var VNAMES=[['imsak','İmsak'],['gunes','Güneş'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı']];
+function pad2(n){ return (n<10?'0':'')+n; }
+function ymd(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function pick(o,names){ for(var i=0;i<names.length;i++){ if(o[names[i]]!=null) return o[names[i]]; } return null; }
+function normTimes(o){
+  var t={}, ok=true;
+  VNAMES.forEach(function(v){
+    var cand={imsak:['Imsak','Fajr','imsak'],gunes:['Gunes','Sunrise','gunes'],ogle:['Ogle','Dhuhr','ogle'],
+      ikindi:['Ikindi','Asr','ikindi'],aksam:['Aksam','Maghrib','aksam'],yatsi:['Yatsi','Isha','yatsi']}[v[0]];
+    var x=pick(o,cand); if(!x){ ok=false; return; } t[v[0]]=String(x).slice(0,5);
+  });
+  return ok?t:null;
+}
+function loadTimes(){
+  var today=ymd(new Date());
+  var cached=null; try{ cached=JSON.parse(read('kuran:vakit')||'null'); }catch(e){}
+  if(cached && cached.d===today && cached.t){ vk=cached; paintHome(); return; }
+  fetch('https://namazvakti.mtopal.dev/vakitler/'+ILCE).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+    var arr=Array.isArray(j)?j:(j.vakitler||j.data||j.result||[]), row=null, i;
+    for(i=0;i<arr.length;i++){
+      var dt=pick(arr[i],['MiladiTarihUzunIso8601','MiladiTarihKisaIso8601','MiladiTarihKisa']);
+      if(dt && String(dt).slice(0,10)===today){ row=arr[i]; break; }
+      if(dt && /^\d{2}\.\d{2}\.\d{4}$/.test(dt) && dt.split('.').reverse().join('-')===today){ row=arr[i]; break; }
+    }
+    if(!row) throw 0;
+    var t=normTimes(row); if(!t) throw 0;
+    vk={d:today,t:t,date:pick(row,['MiladiTarihUzun']),hijri:pick(row,['HicriTarihUzun'])};
+    save('kuran:vakit',JSON.stringify(vk));
+    paintHome();
+  }).catch(function(){
+    if(cached && cached.t){ vk=cached; paintHome(); return; }
+    $('hName').textContent='Vakitler alınamadı';
+    $('hSub').textContent='İnternet bağlantınızı kontrol edin';
+  });
+}
+function paintHome(){
+  if(!vk) return;
+  var now=new Date();
+  $('hDate').textContent=vk.date||now.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+  $('hHijri').textContent=vk.hijri||'';
+  tickHome();
+}
+function tickHome(){
+  if(!vk || home.hidden) return;
+  var now=new Date(), mins=VNAMES.map(function(v){ var p=vk.t[v[0]].split(':'); return +p[0]*60+ +p[1]; });
+  var cur=now.getHours()*60+now.getMinutes()+now.getSeconds()/60, idx=-1, i;
+  for(i=0;i<mins.length;i++){ if(cur>=mins[i]) idx=i; }
+  var curIdx=idx<0?5:idx, endMin=(curIdx===5? mins[0]+(idx<0?0:1440) : mins[curIdx+1]);
+  var left=Math.max(0,Math.round((endMin-cur)*60)), h=Math.floor(left/3600), m=Math.floor(left%3600/60), sc=left%60;
+  $('hName').textContent=VNAMES[curIdx][1];
+  $('hSub').textContent='Vaktin Çıkmasına';
+  $('hClock').innerHTML=pad2(h)+':'+pad2(m)+'<small>:'+pad2(sc)+'</small>';
+  var box=$('hTimes');
+  if(!box.children.length){
+    VNAMES.forEach(function(v){ var d=document.createElement('div'); d.innerHTML=v[1]+'<b></b>'; box.appendChild(d); });
+  }
+  VNAMES.forEach(function(v,k){ var d=box.children[k]; d.className=k===curIdx?'on':''; d.lastChild.textContent=vk.t[v[0]]; });
+}
+function showHome(){
+  home.hidden=false;
+  loadTimes(); clearInterval(vkTimer); vkTimer=setInterval(tickHome,1000);
+}
+function hideHome(){ home.hidden=true; clearInterval(vkTimer); }
+$('hBook').addEventListener('click',function(){ hideHome(); relayout(true); });
+$('btnHome').addEventListener('click',function(){ stopAudio(); closeResults(); showHome(); });
+
 /* ---------- Sesli okuma ---------- */
 var AUDIO_BASE='https://www.karekodkuran.com/a/';
 var playBtn=$('play'), audio=new Audio(), audioPage=-1;
@@ -643,6 +762,7 @@ var d=read('kuran:dir'); setDir(d==='normal'?'normal':'mushaf');
 var start=0, h=parseInt((location.hash||'').slice(1),10), saved=parseInt(read('kuran:g'),10);
 if(!isNaN(h)) start=h; else if(!isNaN(saved)) start=saved;
 go(start);
+if(isNaN(h)){ showHome(); } else { home.hidden=true; }
 })();
 </script>
 </body>

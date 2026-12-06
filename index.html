@@ -462,10 +462,32 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .hb-row:active{filter:brightness(1.3)}
 .hb-row b{font-weight:500;font-size:17px}
 .hb-row span{color:var(--muted);font-size:13px;white-space:nowrap}
+
+/* Ayarlar / Bildirimler */
+.st-sec{margin:22px 6px 8px;color:var(--muted);font-size:14px}
+.st-card{background:#1b1b1d;border-radius:18px;overflow:hidden}
+.st-row{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 16px;border-top:1px solid #2a2a2c;width:100%;text-align:left;color:var(--text);font-size:17px}
+.st-row:first-child{border-top:0}
+.st-row i{font-style:normal;font-size:20px;width:26px;text-align:center}
+.st-row .t{flex:1}.st-row .t small{color:var(--muted);font-size:13px;margin-left:8px;font-style:italic}
+.st-row .v{color:var(--muted);font-size:15px}
+.st-sw{position:relative;width:48px;height:28px;border-radius:14px;background:#39393d;flex:none;transition:background .2s}
+.st-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.st-sw[aria-checked="true"]{background:var(--accent)}
+.st-sw[aria-checked="true"]::after{transform:translateX(20px)}
+.st-note{margin:10px 8px 0;color:var(--muted);font-size:13px;line-height:1.4}
+.h-set{position:absolute;right:14px;top:calc(var(--st) + 10px);z-index:3;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);background:rgba(255,255,255,.08)}
+.st-sel{background:#2a2a2c;color:var(--text);border:0;border-radius:10px;padding:8px 10px;font-size:16px}
+.st-days{display:flex;gap:6px;margin:0 2px}
+.st-day{flex:1;min-height:46px;border-radius:10px;background:#1b1b1d;color:var(--text);font-size:15px}
+.st-day[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.st-chev{color:var(--muted);font-size:22px;line-height:1}
+.st-ok{color:var(--accent);font-size:20px}
 </style>
 </head>
 <body>
 <section class="home" id="home" aria-label="Ana ekran">
+<button class="h-set" id="hSet" type="button" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.400 0"/></svg></button>
   <div class="home-in">
     <div class="h-top"><button class="h-city" id="hCity" type="button" aria-label="Konumu yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.100 7-11.500A7 7 0 0 0 5 9.500C5 14.900 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span id="hCityN">Adana</span></button><div class="h-wx" id="hWx" aria-label="Hava durumu"></div></div>
     <div class="h-card">
@@ -619,6 +641,26 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
   <div class="ov-body"><div class="ov-in">
     <div class="empty"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 35h30"/><rect x="8" y="12" width="7" height="23" rx="1.500"/><rect x="17" y="6" width="7" height="29" rx="1.500"/><path d="m22.500 14 6.500-1.800 4 21.500-6.500 1.600z"/></svg><div><b>Kütüphane boş</b>Henüz içerik eklenmedi.</div></div>
   </div></div>
+</section>
+
+
+<section class="ov" id="st" hidden role="dialog" aria-modal="true" aria-label="Ayarlar">
+  <div class="ov-top"><button class="sv-ico" id="stBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="ov-ttl">Ayarlar</span><span style="width:44px"></span></div>
+  <div class="ov-body"><div class="ov-in">
+    <div class="st-card" id="stTop"></div>
+    <div id="stList"></div>
+    <p class="st-note" id="stNote"></p>
+  </div></div>
+</section>
+
+
+<section class="ov" id="stv" hidden role="dialog" aria-modal="true" aria-label="Vakit ayarı">
+  <div class="ov-top"><button class="sv-ico" id="stvBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="ov-ttl" id="stvT"></span><span style="width:44px"></span></div>
+  <div class="ov-body"><div class="ov-in" id="stvBody"></div></div>
+</section>
+<section class="ov" id="sts" hidden role="dialog" aria-modal="true" aria-label="Ses seç">
+  <div class="ov-top"><button class="sv-ico" id="stsBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="ov-ttl">Ses</span><span style="width:44px"></span></div>
+  <div class="ov-body"><div class="ov-in" id="stsBody"></div></div>
 </section>
 
 <section class="ov" id="im" hidden role="dialog" aria-modal="true" aria-label="İmsakiye">
@@ -1404,6 +1446,123 @@ function showHome(){
 function hideHome(){ home.hidden=true; clearInterval(vkTimer); }
 $('hBook').addEventListener('click',function(){ hideHome(); relayout(true); });
 $('btnHome').addEventListener('click',function(){ stopAudio(); closeResults(); showHome(); });
+
+
+/* ---------- Ayarlar: vakit bildirimleri ---------- */
+var NOTIF=[['imsak','İmsak','Sabah Ezanı','İmsak Vaktinden Önce Uyarı',45],['gunes','Güneş','Güneş Vakti','Güneş Vaktinden Önce Uyarı',30],['ogle','Öğle','Öğle Vakti','Öğle Vaktinden Önce Uyarı',45],['ikindi','İkindi','İkindi Vakti','İkindi Vaktinden Önce Uyarı',45],['aksam','Akşam','Akşam Vakti','Akşam Vaktinden Önce Uyarı',45],['yatsi','Yatsı','Yatsı Vakti','Yatsı Vaktinden Önce Uyarı',45]];
+var SNDS=[['m1','Melodi 1'],['m2','Melodi 2'],['m3','Melodi 3'],['zil','Zil'],['sessiz','Sessiz']];
+var MINS=[5,10,15,20,30,45,60,90], DAYN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+var nTimers=[], actx=null, sndCtx=null;
+function nDef(n){ return {at:{on:false,snd:'m1'},pre:{on:false,snd:'m2',min:n[4]},days:[]}; }
+var ncfg=getJSON('kuran:notif2');
+if(!ncfg){
+  ncfg={}; var oldN=getJSON('kuran:notif')||{};
+  NOTIF.forEach(function(n){ var c=nDef(n); c.at.on=oldN[n[0]+'_0']===true; c.pre.on=!!(oldN[n[0]+'_45']||oldN[n[0]+'_30']||oldN[n[0]+'_20']); ncfg[n[0]]=c; });
+}
+NOTIF.forEach(function(n){ if(!ncfg[n[0]]) ncfg[n[0]]=nDef(n); });
+function nSave(){ save('kuran:notif2',JSON.stringify(ncfg)); nSchedule(); }
+function askNotif(){ try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch(e){} }
+function sndName(id){ for(var i=0;i<SNDS.length;i++) if(SNDS[i][0]===id) return SNDS[i][1]; return id; }
+function playSnd(id){
+  if(id==='sessiz') return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+    var seqs={m1:[[523,0],[659,.25],[784,.5],[1047,.75]],m2:[[784,0],[659,.3],[523,.6]],m3:[[440,0],[554,.2],[659,.4],[554,.6],[440,.8]],zil:[[1200,0],[1200,.3],[1200,.6],[1200,.9]]};
+    (seqs[id]||[]).forEach(function(s){
+      var o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+s[1];
+      o.type=id==='zil'?'square':'sine'; o.frequency.value=s[0];
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+.35);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+.4);
+    });
+  }catch(e){}
+}
+function nFire(title,text,snd){
+  playSnd(snd);
+  try{ if('Notification' in window && Notification.permission==='granted'){ new Notification(title,{body:text,tag:title+text,silent:true}); return; } }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+  alert(title+'\n'+text);
+}
+function nSchedule(){
+  nTimers.forEach(clearTimeout); nTimers=[];
+  if(!vk||!vk.t) return;
+  var now=Date.now(), dn=new Date().getDay();
+  NOTIF.forEach(function(n){
+    var c=ncfg[n[0]]; if(c.days.length && c.days.indexOf(dn)<0) return;
+    var p=vk.t[n[0]].split(':'), d=new Date(); d.setHours(+p[0],+p[1],0,0);
+    [[c.at,0],[c.pre,c.pre.min]].forEach(function(x){
+      if(!x[0].on) return;
+      var off=x[1], ms=d.getTime()-off*60000-now;
+      if(ms<=0||ms>864e5) return;
+      nTimers.push(setTimeout(function(){
+        nFire(off? n[1]+' Vakti' : n[2], off? n[1]+' vaktine '+off+' dakika kaldı' : n[2]+' girdi', x[0].snd);
+      },ms));
+    });
+  });
+}
+function mk(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function swRow(label,on,fn){ var b=mk('button','st-row','<span class="t"></span><span class="st-sw" role="switch" aria-checked="'+on+'"></span>'); b.type='button'; b.firstChild.textContent=label; b.addEventListener('click',fn); return b; }
+function linkRow(icon,label,val,fn){ var b=mk('button','st-row',(icon?'<i>'+icon+'</i>':'')+'<span class="t"></span><span class="v"></span><span class="st-chev">›</span>'); b.type='button'; b.querySelector('.t').textContent=label; b.querySelector('.v').textContent=val||''; b.addEventListener('click',fn); return b; }
+function daysText(c){ if(!c.days.length||c.days.length===7) return 'Hergün'; return c.days.slice().sort().map(function(i){ return DAYN[i]; }).join(', '); }
+function summary(c){ var s=[]; if(c.at.on) s.push('Vaktinde'); if(c.pre.on) s.push(c.pre.min+' dk önce'); return s.length? s.join(' · ') : 'Kapalı'; }
+function renderSettings(){
+  var top=$('stTop'), list=$('stList'), perm=('Notification' in window)?Notification.permission:'yok';
+  top.innerHTML='';
+  var r=mk('button','st-row','<i>📍</i><span class="t">Şehirler</span><span class="v"></span>'); r.type='button'; r.lastChild.textContent=here.city||''; r.addEventListener('click',function(){ locate(true); }); top.appendChild(r);
+  var u=mk('button','st-row','<i>🔄</i><span class="t">Vakitleri Güncelle</span>'); u.type='button'; u.addEventListener('click',function(){ save('kuran:vakit',''); loadTimes(); setTimeout(nSchedule,1500); }); top.appendChild(u);
+  list.innerHTML=''; list.appendChild(mk('div','st-sec','Vakitler'));
+  var card=mk('div','st-card'); list.appendChild(card);
+  NOTIF.forEach(function(n,i){
+    var tm=(vk&&vk.t)?vk.t[n[0]]:'';
+    var row=linkRow('🕌',n[1]+' Vakti',summary(ncfg[n[0]]),function(){ openVakit(i); });
+    if(tm){ var s=mk('small',null,''); s.textContent=tm; row.querySelector('.t').appendChild(s); }
+    card.appendChild(row);
+  });
+  $('stNote').textContent= perm==='denied' ? 'Bildirim izni kapalı. Tarayıcı ayarlarından izin verin.' : 'Bildirimler ve sesler uygulama açıkken çalışır. Telefon kilitliyken ya da uygulama kapalıyken çalması için Android sürümü gerekir.';
+}
+function openSettings(){ $('st').hidden=false; renderSettings(); }
+function openVakit(i){ $('stv').hidden=false; renderVakit(i); }
+function renderVakit(i){
+  var n=NOTIF[i], c=ncfg[n[0]], box=$('stvBody'); box.innerHTML=''; $('stvT').textContent=n[1];
+  function sec(t){ box.appendChild(mk('div','st-sec',t)); }
+  function card(){ var d=mk('div','st-card'); box.appendChild(d); return d; }
+  sec(n[2]); var a=card();
+  a.appendChild(swRow('Durumu',c.at.on,function(){ c.at.on=!c.at.on; if(c.at.on) askNotif(); nSave(); renderVakit(i); }));
+  if(c.at.on) a.appendChild(linkRow('🔊','Ses',sndName(c.at.snd),function(){ openSnd(i,'at'); }));
+  sec(n[3]); var p=card();
+  p.appendChild(swRow('Durumu',c.pre.on,function(){ c.pre.on=!c.pre.on; if(c.pre.on) askNotif(); nSave(); renderVakit(i); }));
+  if(c.pre.on){
+    p.appendChild(linkRow('🔊','Ses',sndName(c.pre.snd),function(){ openSnd(i,'pre'); }));
+    var row=mk('div','st-row','<i>⏱</i><span class="t">Uyarı Süresi</span>'), sel=mk('select','st-sel');
+    var opts=MINS.slice(); if(opts.indexOf(c.pre.min)<0){ opts.push(c.pre.min); opts.sort(function(x,y){ return x-y; }); }
+    opts.forEach(function(m){ var o=mk('option',null,m+' Dakika'); o.value=m; if(m===c.pre.min) o.selected=true; sel.appendChild(o); });
+    sel.addEventListener('change',function(){ c.pre.min=+sel.value; nSave(); });
+    row.appendChild(sel); p.appendChild(row);
+  }
+  sec('Günler'); var ds=mk('div','st-days'); box.appendChild(ds);
+  DAYN.forEach(function(nm,d){
+    var b=mk('button','st-day',nm); b.type='button'; b.setAttribute('aria-pressed',c.days.indexOf(d)>=0);
+    b.addEventListener('click',function(){ var k=c.days.indexOf(d); if(k>=0) c.days.splice(k,1); else c.days.push(d); nSave(); renderVakit(i); });
+    ds.appendChild(b);
+  });
+  box.appendChild(mk('p','st-note',daysText(c)+(c.days.length&&c.days.length<7?'':' · seçim yoksa her gün çalar')));
+}
+function openSnd(i,k){ sndCtx={i:i,k:k}; $('sts').hidden=false; renderSnd(); }
+function renderSnd(){
+  var c=ncfg[NOTIF[sndCtx.i][0]][sndCtx.k], box=$('stsBody'); box.innerHTML='';
+  var card=mk('div','st-card'); box.appendChild(card);
+  SNDS.forEach(function(s){
+    var b=mk('button','st-row','<span class="t"></span><span class="st-ok"></span>'); b.type='button'; b.firstChild.textContent=s[1];
+    if(c.snd===s[0]) b.lastChild.textContent='✓';
+    b.addEventListener('click',function(){ c.snd=s[0]; nSave(); playSnd(s[0]); renderSnd(); });
+    card.appendChild(b);
+  });
+  box.appendChild(mk('p','st-note','Ezan sesi için ses dosyaları sonradan eklenecek.'));
+}
+$('hSet').addEventListener('click',openSettings);
+$('stBack').addEventListener('click',function(){ $('st').hidden=true; });
+$('stvBack').addEventListener('click',function(){ $('stv').hidden=true; renderSettings(); });
+$('stsBack').addEventListener('click',function(){ $('sts').hidden=true; renderVakit(sndCtx.i); });
+var _paintHome=paintHome; paintHome=function(){ _paintHome(); nSchedule(); };
 
 /* ---------- Kıble Pusulası ---------- */
 var KAABA={lat:21.422487,lon:39.826206};

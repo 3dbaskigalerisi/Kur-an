@@ -1302,13 +1302,49 @@ var DEV=[
 ];
 function isoOf(y,m,d){ return y+'-'+pad2(m)+'-'+pad2(d); }
 function dow(iso){ var a=iso.split('-'); return new Date(+a[0],+a[1]-1,+a[2]).getDay(); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function fetchRetry(url,n){
+  return fetchJSON(url).catch(function(){
+    if(n<=0) throw 0;
+    return sleep(800*(3-n)).then(function(){ return fetchRetry(url,n-1); });
+  });
+}
+function parseCal(j){
+  if(!j||!j.data||!j.data.length) throw 0;
+  return j.data.map(function(it){
+    var g=it.gregorian||(it.date&&it.date.gregorian), h=it.hijri||(it.date&&it.date.hijri), a=g.date.split('-');
+    return {iso:a[2]+'-'+a[1]+'-'+a[0], d:+h.day, m:+h.month.number, y:+h.year};
+  });
+}
+/* Yedek: sunucuya ulaşılamazsa (veya Diyanet takvimi o tarihi kapsamıyorsa) cihazın Hicri takvimiyle hesaplanır; ±1 gün fark olabilir */
+function localCal(m,y){
+  var f; try{ f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}); }catch(e){ throw 0; }
+  var n=new Date(y,m,0).getDate(), out=[];
+  for(var d=1; d<=n; d++){
+    var p={}; f.formatToParts(new Date(y,m-1,d,12)).forEach(function(x){ p[x.type]=x.value; });
+    if(!(+p.day>0&&+p.month>0&&+p.year>0)) throw 0;
+    out.push({iso:isoOf(y,m,d), d:+p.day, m:+p.month, y:+p.year, a:1});
+  }
+  return out;
+}
 function fetchCal(m,y){
-  return fetchJSON('https://api.aladhan.com/v1/gToHCalendar/'+m+'/'+y+'?calendarMethod=DIYANET').then(function(j){
-    if(!j||!j.data||!j.data.length) throw 0;
-    return j.data.map(function(it){
-      var g=it.gregorian||(it.date&&it.date.gregorian), h=it.hijri||(it.date&&it.date.hijri), a=g.date.split('-');
-      return {iso:a[2]+'-'+a[1]+'-'+a[0], d:+h.day, m:+h.month.number, y:+h.year};
-    });
+  return fetchRetry('https://api.aladhan.com/v1/gToHCalendar/'+m+'/'+y+'?calendarMethod=DIYANET',2).then(parseCal)
+    .catch(function(){ return localCal(m,y); });
+}
+/* Aynı anda en fazla 'limit' istek (sunucu hız sınırına takılmamak için) */
+function poolMap(items,limit,fn){
+  return new Promise(function(resolve,reject){
+    var res=new Array(items.length), next=0, active=0, done=0;
+    if(!items.length){ resolve(res); return; }
+    function pump(){
+      while(active<limit&&next<items.length){
+        (function(i){
+          active++;
+          fn(items[i]).then(function(v){ res[i]=v; active--; done++; if(done===items.length) resolve(res); else pump(); },reject);
+        })(next++);
+      }
+    }
+    pump();
   });
 }
 function buildEvents(days,Y){
@@ -1316,7 +1352,7 @@ function buildEvents(days,Y){
   var out=[];
   function add(e,idx){
     var day=days[idx]; if(!day||day.iso.slice(0,4)!==String(Y)) return;
-    out.push({n:e.n,iso:day.iso,h:day.d+' '+HMON[day.m-1]+' '+day.y,i:e.i});
+    out.push({n:e.n,iso:day.iso,h:day.d+' '+HMON[day.m-1]+' '+day.y,i:e.i,ap:day.a?1:0});
   }
   DEV.forEach(function(e){
     days.forEach(function(x,idx){
@@ -1331,15 +1367,16 @@ function buildEvents(days,Y){
 var diniMem={};
 function getDini(Y){
   if(diniMem[Y]) return diniMem[Y];
-  var ck='kuran:dini:'+Y, c=getJSON(ck), fresh=c&&c.v===1&&c.ev&&c.ev.length&&(Date.now()-c.t<30*864e5);
+  var ck='kuran:dini:'+Y, c=getJSON(ck), fresh=c&&c.v===1&&c.ev&&c.ev.length&&(Date.now()-c.t<(c.ap?864e5:30*864e5));
   var pr;
   if(fresh){ pr=Promise.resolve(c.ev); }
   else{
-    var jobs=[]; for(var m=1;m<=12;m++) jobs.push(fetchCal(m,Y)); jobs.push(fetchCal(1,Y+1));
-    pr=Promise.all(jobs).then(function(a){
+    var jobs=[]; for(var m=1;m<=12;m++) jobs.push([m,Y]); jobs.push([1,Y+1]);
+    pr=poolMap(jobs,4,function(j){ return fetchCal(j[0],j[1]); }).then(function(a){
       var days=[].concat.apply([],a); if(days.length<360) throw 0;
       var ev=buildEvents(days,Y); if(!ev.length) throw 0;
-      save(ck,JSON.stringify({v:1,t:Date.now(),ev:ev})); return ev;
+      var ap=ev.some(function(e){ return e.ap; });
+      save(ck,JSON.stringify({v:1,t:Date.now(),ap:ap?1:0,ev:ev})); return ev;
     }).catch(function(){ if(c&&c.ev&&c.ev.length) return c.ev; throw 0; });
   }
   diniMem[Y]=pr; pr.catch(function(){ delete diniMem[Y]; });
@@ -1418,11 +1455,16 @@ function loadHicri(){
     var n=ev.filter(function(e){ return e.iso>=t; })[0];
     return n?n:getDini(Y+1).then(function(e2){ return e2[0]; });
   }).then(function(e){
+    if(!e) throw 0;
     $('hcN').textContent=e.n+': '+trDate(e.iso,{day:'numeric',month:'long',weekday:'long'}).replace(/^(\d+ \S+) (\S+)$/,'$1, $2');
     $('hcL').textContent=(function(n){ return n===0?'Bugün':(n===1?'Yarın':n+' Gün Kaldı'); })(daysLeft(e.iso));
-  }).catch(function(){ $('hcN').textContent='Dini günler alınamadı'; $('hcL').textContent='İnternet bağlantınızı kontrol edin'; });
+  }).catch(function(){
+    $('hcN').textContent='Dini günler alınamadı'; $('hcL').textContent='İnternet bağlantınızı kontrol edin';
+    if(!loadHicri.r){ loadHicri.r=1; setTimeout(loadHicri,6000); }
+  });
 }
 loadHicri();
+window.addEventListener('online',function(){ if($('hcN').textContent==='Dini günler alınamadı') loadHicri(); });
 
 var dYear=new Date().getFullYear(), dOpen=false;
 var CHEV='<svg class="d-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
@@ -1432,6 +1474,8 @@ function renderDini(){
   getDini(my).then(function(ev){
     if(my!==dYear) return;
     box.innerHTML=''; var t=todayIso(), cur='', card=null, nextEl=null, nextDone=false;
+    if(ev.some(function(e){ return e.ap; })){ var nt=document.createElement('p'); nt.className='d-msg'; nt.style.margin='8px 8px 0'; nt.style.fontSize='14px'; nt.textContent='Diyanet verisine ulaşılamadığı için bazı tarihler cihaz takvimiyle hesaplandı; bir gün fark olabilir.'; box.appendChild(nt); }
+    if($('hcN').textContent==='Dini günler alınamadı') loadHicri();
     ev.forEach(function(e){
       var mn=trDate(e.iso,{month:'long'});
       if(mn!==cur){ cur=mn; var h=document.createElement('h2'); h.className='d-month'; h.textContent=mn; box.appendChild(h); card=document.createElement('div'); card.className='d-card'; box.appendChild(card); }

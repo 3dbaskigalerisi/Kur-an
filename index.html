@@ -357,6 +357,11 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .ov-txt{min-height:44px;padding:0 10px;font-size:18px;color:var(--text)}
 .ov-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px calc(var(--sr) + 14px) calc(var(--sb) + 28px) calc(var(--sl) + 14px)}
 .ov-in{max-width:560px;margin:0 auto}
+.fr-wrap{flex:1;min-height:0;position:relative;background:#000}
+.fr-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fr-note{flex:none;margin:0;padding:10px 14px calc(var(--sb) + 10px);text-align:center;color:var(--muted);font-size:14px}
+.fr-note a{color:var(--accent)}
+
 .ov h1.big{margin:6px 4px 4px;font-size:34px;font-weight:700}
 .empty{display:flex;flex-direction:column;align-items:center;gap:12px;margin:90px 20px 0;text-align:center;color:var(--muted);font-size:16px}
 .empty svg{width:64px;height:64px;opacity:.55}
@@ -537,6 +542,29 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .aj-it.done .aj-tx{opacity:.5;text-decoration:line-through}
 .aj-del{flex:none;width:44px;height:44px;font-size:24px;color:var(--muted)}
 .aj-empty{margin:26px 8px;color:var(--muted);text-align:center}
+.aj-ban{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1b1b1d;border-radius:16px;padding:18px;margin:8px 0 22px;font-size:16px}
+.aj-ban span:last-child{color:var(--muted);flex:none}
+.aj-h{display:flex;position:relative;min-height:48px}
+.aj-hl{flex:none;width:56px;margin-top:-.62em;font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
+.aj-hc{flex:1;min-width:0;border-top:1px solid #3a3a3e;padding:6px 0 8px 44px}
+.aj-v{color:#ff5a4d;font-size:21px;line-height:1.38}
+.aj-v b{font-weight:400;margin-right:10px;font-variant-numeric:tabular-nums}
+.aj-u{display:flex;align-items:center;gap:6px;font-size:18px;min-height:40px}
+.aj-u .aj-tx{flex:1;min-width:0}
+.aj-u .aj-ck{width:40px;height:40px}
+.aj-u .aj-del{width:40px;height:40px}
+.aj-u.done .aj-tx{opacity:.5;text-decoration:line-through}
+.aj-hd{margin:22px 4px 4px;color:var(--muted);font-size:14px}
+.aj-all{margin:0 0 14px;padding-left:2px}
+.aj-nav{flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px calc(var(--sr) + 22px) calc(var(--sb) + 10px) calc(var(--sl) + 22px);background:#262628}
+.aj-nav button{min-width:44px;min-height:44px;display:grid;place-items:center;color:var(--text)}
+.aj-nav svg{width:38px;height:38px}
+#ajToday{font-size:16px;color:var(--accent)}
+.aj-nav button[hidden]{display:none}
+.aj-sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#262628;padding:10px calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+.aj-sheet[hidden]{display:none}
+.aj-sheet .aj-add{margin-top:0;background:transparent;padding:0}
+
 </style>
 </head>
 <body>
@@ -797,8 +825,6 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 
 <div class="md" id="zkMd" hidden><div class="scrim" id="zkMdScrim"></div><div class="md-box" id="zkMdBox" role="dialog" aria-modal="true"></div></div>
 
-<div class="menu" id="menu" hidden>
-  <div class="scrim" data-close></div>
   <section class="ov" id="kz" hidden role="dialog" aria-modal="true" aria-label="Kazalar">
   <div class="ov-top"><button class="sv-ico" id="kzBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Kazalar</div><span style="width:48px"></span></div>
   <div class="ov-body"><div class="ov-in">
@@ -828,17 +854,36 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 </section>
 
 <section class="ov" id="aj" hidden role="dialog" aria-modal="true" aria-label="Ajanda">
-  <div class="ov-top"><button class="sv-ico" id="ajBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Ajanda</div><span style="width:48px"></span></div>
-  <div class="ov-body"><div class="ov-in">
+  <div class="ov-top"><button class="sv-ico" id="ajBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl" id="ajTtl">Ajanda</div><button class="sv-ico" id="ajPlus" type="button" aria-label="Not veya görev ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  <div class="ov-body" id="ajScroll"><div class="ov-in">
+    <div class="aj-ban" id="ajBan" hidden><span id="ajBanN"></span><span id="ajBanL"></span></div>
+    <div id="ajAll"></div>
+    <div id="ajTl"></div>
+    <div id="ajUn"></div>
+  </div></div>
+  <div class="aj-nav"><button id="ajPrev" type="button" aria-label="Önceki gün"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m13.500 8-4 4 4 4"/></svg></button><button id="ajToday" type="button">Bugün</button><button id="ajNext" type="button" aria-label="Sonraki gün"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10.500 8 4 4-4 4"/></svg></button></div>
+  <div class="aj-sheet" id="ajSheet" hidden>
     <div class="aj-add">
       <input id="ajText" type="text" placeholder="Yeni not veya görev" autocomplete="off" maxlength="200">
-      <div class="aj-add2"><input id="ajDate" type="date" aria-label="Tarih"><button class="btn" id="ajAdd" type="button">Ekle</button></div>
+      <div class="aj-add2"><input id="ajDate" type="date" aria-label="Tarih"><input id="ajTime" type="time" aria-label="Saat (isteğe bağlı)"></div>
+      <div class="aj-add2"><button class="btn" id="ajCancel" type="button">Vazgeç</button><button class="btn" id="ajAdd" type="button">Ekle</button></div>
     </div>
-    <div id="ajList"></div>
-    <button class="ht-reset" id="ajClear" type="button" hidden>Tamamlananları temizle</button>
-  </div></div>
+  </div>
 </section>
 
+<section class="ov" id="lv" hidden role="dialog" aria-modal="true" aria-label="Canlı Kâbe">
+  <div class="ov-top"><button class="sv-ico" id="lvBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Canlı – Kâbe</div><span style="width:48px"></span></div>
+  <div class="fr-wrap"><iframe id="lvFrame" title="Kâbe canlı yayın" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p class="fr-note">Yayın açılmazsa <a id="lvExt" href="#" target="_blank" rel="noopener">YouTube’da aç</a></p>
+</section>
+<section class="ov" id="cm" hidden role="dialog" aria-modal="true" aria-label="Yakın Camiler">
+  <div class="ov-top"><button class="sv-ico" id="cmBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Yakın Camiler</div><span style="width:48px"></span></div>
+  <div class="fr-wrap"><iframe id="cmFrame" title="Yakın camiler haritası" allow="geolocation" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p class="fr-note" id="cmNote">Konum alınıyor…</p>
+</section>
+
+<div class="menu" id="menu" hidden>
+  <div class="scrim" data-close></div>
 <section class="panel" role="dialog" aria-modal="true" aria-label="Menü">
     <div class="panel-head">
       <h2>Kur’ân-ı Kerîm</h2>
@@ -1989,7 +2034,7 @@ var CLOSERS={};
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();
   if(e.key==='Escape'){
-    var o=['zkMd','zkc','zk','zt','hb','im','lib','kz','ht','aj'];
+    var o=['zkMd','zkc','zk','zt','hb','im','lib','kz','ht','aj','lv','cm'];
     for(var i=0;i<o.length;i++){ if(!$(o[i]).hidden){ CLOSERS[o[i]](); return; } }
   } else if(!$('zkc').hidden && $('zkMd').hidden && (e.key===' '||e.key==='ArrowUp') && tag!=='input' && tag!=='button'){
     e.preventDefault(); zkTap();
@@ -2642,24 +2687,33 @@ $('retry').addEventListener('click',function(){ render(state.g); });
 
 
 /* ---------- Kazalar, Hatim, Ajanda, Yakın Camiler, Canlı ---------- */
-var LIVE_URL='https://www.youtube.com/results?search_query=Makkah+live+Kaaba&sp=EgJAAQ%253D%253D';
-function openExt(u){ var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
-$('hLive').addEventListener('click',function(){ openExt(LIVE_URL); });
+/* Canlı Kâbe: sayfa içinde oynat. Kanal kimliği biliniyorsa LIVE_CHANNEL'a yazın (UC...) */
+var LIVE_CHANNEL='';
+var LIVE_EMBED = LIVE_CHANNEL
+  ? 'https://www.youtube.com/embed/live_stream?channel='+LIVE_CHANNEL+'&autoplay=1&playsinline=1'
+  : 'https://www.youtube.com/embed?listType=user_uploads&list=MakkahLive&autoplay=1&playsinline=1';
+var LIVE_EXT = LIVE_CHANNEL ? 'https://www.youtube.com/channel/'+LIVE_CHANNEL+'/live' : 'https://www.youtube.com/MakkahLive';
+function lvOpen(){ $('lvExt').href=LIVE_EXT; $('lvFrame').src=LIVE_EMBED; $('lv').hidden=false; }
+function lvClose(){ $('lv').hidden=true; $('lvFrame').src='about:blank'; } CLOSERS.lv=lvClose;
+$('hLive').addEventListener('click',lvOpen); $('lvBack').addEventListener('click',lvClose);
 
-/* Yakın camiler: konumu al, haritada aç */
+/* Yakın camiler: konumu al, harita sayfa içinde açılsın */
 var camiBusy=false;
+function cmClose(){ $('cm').hidden=true; $('cmFrame').src='about:blank'; camiBusy=false; } CLOSERS.cm=cmClose;
+$('cmBack').addEventListener('click',cmClose);
 $('hCami').addEventListener('click',function(){
   if(camiBusy) return;
-  var lab=$('hCami').querySelector('b'), old=lab.textContent;
+  camiBusy=true; $('cmNote').textContent='Konum alınıyor…'; $('cm').hidden=false;
   function done(lat,lon){
-    camiBusy=false; lab.textContent=old;
+    if($('cm').hidden) return;
+    camiBusy=false;
     var u=(lat==null)
-      ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('yakınımdaki camiler')
-      : 'https://www.google.com/maps/search/cami/@'+lat.toFixed(5)+','+lon.toFixed(5)+',15z';
-    location.href=u;
+      ? 'https://maps.google.com/maps?q='+encodeURIComponent('yakınımdaki camiler')+'&z=14&output=embed'
+      : 'https://maps.google.com/maps?q=cami&ll='+lat.toFixed(5)+','+lon.toFixed(5)+'&z=15&output=embed';
+    $('cmNote').textContent=lat==null?'Konum alınamadı; genel arama gösteriliyor.':'Konumunuza yakın camiler';
+    $('cmFrame').src=u;
   }
   if(!navigator.geolocation){ done(null); return; }
-  camiBusy=true; lab.textContent='Konum alınıyor…';
   navigator.geolocation.getCurrentPosition(function(p){ done(p.coords.latitude,p.coords.longitude); },
     function(){ done(null); },{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
 });
@@ -2728,42 +2782,117 @@ $('htRead').addEventListener('click',function(){ htClose(); hideHome(); relayout
 $('htDone').addEventListener('click',function(){ ht.n++; ht.d=[]; htSave(); htPaint(); });
 $('htReset').addEventListener('click',function(){ if(confirm('Bu hatimdeki cüz işaretleri sıfırlansın mı?')){ ht.d=[]; htSave(); htPaint(); } });
 
-/* Ajanda */
+/* Ajanda: saat çizelgeli gün görünümü */
 var aj=getJSON('kuran:ajanda')||[]; if(!Array.isArray(aj)) aj=[];
 function ajSave(){ save('kuran:ajanda',JSON.stringify(aj)); }
-function ajToday(){ var n=new Date(),z=function(v){return (v<10?'0':'')+v;}; return n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()); }
-function ajPaint(){
-  var L=$('ajList'); L.innerHTML='';
-  var items=aj.slice().sort(function(a,b){
-    if(a.x!==b.x) return a.x?1:-1;
-    if(a.d&&b.d) return a.d<b.d?-1:(a.d>b.d?1:0);
-    if(a.d) return -1; if(b.d) return 1; return a.id-b.id;
-  });
-  if(!items.length){ var e=document.createElement('p'); e.className='aj-empty'; e.textContent='Henüz kayıt yok. Yukarıdan not ya da görev ekleyin.'; L.appendChild(e); }
-  var td=ajToday();
-  items.forEach(function(it){
-    var r=document.createElement('div'); r.className='aj-it'+(it.x?' done':'');
-    r.innerHTML='<button class="aj-ck" type="button"><i></i></button><div class="aj-tx"><span></span></div><button class="aj-del" type="button" aria-label="Sil">×</button>';
-    r.querySelector('.aj-tx span').textContent=it.t;
-    if(it.d){ var sm=document.createElement('small'); sm.textContent=new Date(it.d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'}); if(!it.x && it.d<td) sm.className='late'; r.querySelector('.aj-tx').appendChild(sm); }
-    var ck=r.querySelector('.aj-ck'); ck.setAttribute('aria-pressed',it.x?'true':'false'); ck.setAttribute('aria-label',it.x?'Tamamlandı, geri al':'Tamamlandı olarak işaretle'); ck.firstChild.textContent=it.x?'✓':'';
-    ck.addEventListener('click',function(){ it.x=!it.x; ajSave(); ajPaint(); });
-    r.querySelector('.aj-del').addEventListener('click',function(){ aj=aj.filter(function(v){return v!==it;}); ajSave(); ajPaint(); });
-    L.appendChild(r);
-  });
-  $('ajClear').hidden=!aj.some(function(v){return v.x;});
+var ajDay=new Date(); ajDay.setHours(12,0,0,0);
+var ajTimesCur=null, ajTok=0, ajMem={};
+function ajMin(s){ var p=String(s).split(':'); return (+p[0])*60+(+p[1]); }
+function ajFm(n){ n=((Math.floor(n+1e-6)%1440)+1440)%1440; return pad2(Math.floor(n/60))+':'+pad2(n%60); }
+function ajMonth(y,m){
+  var key=locKey()+':'+y+'-'+m, ck='kuran:im:'+key, c=getJSON(ck);
+  if(ajMem[key]) return ajMem[key];
+  var pr;
+  if(c&&c.rows&&c.rows.length&&Date.now()-c.at<7*864e5){ pr=Promise.resolve(c.rows); }
+  else{
+    var url='https://api.aladhan.com/v1/calendar/'+y+'/'+m+'?latitude='+here.lat+'&longitude='+here.lon+'&method=13';
+    pr=fetchJSON(url).then(function(j){ var rows=imParse(j.data); if(!rows.length) throw 0; save(ck,JSON.stringify({at:Date.now(),rows:rows})); return rows; })
+      .catch(function(){ if(c&&c.rows&&c.rows.length) return c.rows; throw 0; });
+  }
+  ajMem[key]=pr; pr.catch(function(){ delete ajMem[key]; });
+  return pr;
 }
+function ajTimes(d){
+  var iso=ymd(d);
+  if(vk && vk.t && vk.d===iso){ return Promise.resolve(VNAMES.map(function(v){ return vk.t[v[0]]; })); }
+  return ajMonth(d.getFullYear(),d.getMonth()+1).then(function(rows){
+    for(var i=0;i<rows.length;i++){ if(rows[i].y===d.getFullYear()&&rows[i].m===d.getMonth()+1&&rows[i].d===d.getDate()) return rows[i].t; }
+    throw 0;
+  });
+}
+/* t: [imsak,güneş,öğle,ikindi,akşam,yatsı]; işrak=güneş+45, duha=güneş+65, gece üçte birleri akşam–imsak arasından */
+function ajEvents(t){
+  var im=ajMin(t[0]), gu=ajMin(t[1]), ak=ajMin(t[4]), night=(im+1440)-ak, out=[];
+  out.push([im,'İmsak'],[gu,'Güneş'],[gu+45,'İşrak'],[gu+65,'Duha'],[ajMin(t[2]),'Öğle'],[ajMin(t[3]),'İkindi'],[ak,'Akşam'],[ajMin(t[5]),'Yatsı'],
+    [ak+night/3,'Gece 2/3'],[ak+night/2,'Gece 2/2'],[ak+night*2/3,'Gece 3/3']);
+  return out;
+}
+function ajUserItem(it){
+  var r=document.createElement('div'); r.className='aj-u'+(it.x?' done':'');
+  r.innerHTML='<button class="aj-ck" type="button"><i></i></button><div class="aj-tx"></div><button class="aj-del" type="button" aria-label="Sil">×</button>';
+  r.querySelector('.aj-tx').textContent=(it.h?it.h+'  ':'')+it.t;
+  var ck=r.querySelector('.aj-ck'); ck.setAttribute('aria-pressed',it.x?'true':'false'); ck.firstChild.textContent=it.x?'✓':'';
+  ck.addEventListener('click',function(){ it.x=!it.x; ajSave(); ajPaint(); });
+  r.querySelector('.aj-del').addEventListener('click',function(){ aj=aj.filter(function(v){return v!==it;}); ajSave(); ajPaint(); });
+  return r;
+}
+function ajPaint(keepScroll){
+  var iso=ymd(ajDay), tl=$('ajTl'), all=$('ajAll'), un=$('ajUn');
+  $('ajTtl').textContent=ajDay.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+  $('ajToday').hidden=(iso===ymd(new Date()));
+  var mine=aj.filter(function(v){ return v.d===iso; });
+  all.innerHTML=''; var timed=[];
+  mine.forEach(function(it){ if(it.h) timed.push(it); else { var w=document.createElement('div'); w.className='aj-all'; w.appendChild(ajUserItem(it)); all.appendChild(w); } });
+  var ev=ajTimesCur?ajEvents(ajTimesCur):[], rows=[];
+  for(var h=0;h<24;h++) rows.push([]);
+  ev.forEach(function(e){ rows[Math.min(23,Math.floor(e[0]/60))].push({m:e[0],v:e[1]}); });
+  timed.forEach(function(it){ rows[Math.min(23,Math.floor(ajMin(it.h)/60))].push({m:ajMin(it.h),u:it}); });
+  tl.innerHTML='';
+  for(var i=0;i<24;i++){
+    rows[i].sort(function(a,b){ return a.m-b.m; });
+    var r=document.createElement('div'); r.className='aj-h';
+    r.innerHTML='<div class="aj-hl">'+pad2(i)+':00</div><div class="aj-hc"></div>';
+    var c=r.lastChild;
+    rows[i].forEach(function(x){
+      if(x.v){ var d=document.createElement('div'); d.className='aj-v'; d.innerHTML='<b></b><span></span>'; d.firstChild.textContent=ajFm(x.m); d.lastChild.textContent=x.v; c.appendChild(d); }
+      else c.appendChild(ajUserItem(x.u));
+    });
+    tl.appendChild(r);
+  }
+  un.innerHTML='';
+  var und=aj.filter(function(v){ return !v.d; });
+  if(und.length){ var hd=document.createElement('div'); hd.className='aj-hd'; hd.textContent='Tarihsiz notlar'; un.appendChild(hd); und.forEach(function(it){ var w=document.createElement('div'); w.className='aj-all'; w.appendChild(ajUserItem(it)); un.appendChild(w); }); }
+  if(!ajTimesCur && !ajPaint.err){ /* vakitler yükleniyor */ }
+}
+function ajScrollTo(){
+  var rows=$('ajTl').children, h=(ymd(ajDay)===ymd(new Date()))?Math.max(0,new Date().getHours()-1):5;
+  if(rows[h]) $('ajScroll').scrollTop=Math.max(0,rows[h].offsetTop-$('ajScroll').offsetTop-8);
+}
+function ajBanner(){
+  var iso=ymd(ajDay), my=++ajTok, Y=ajDay.getFullYear();
+  getDini(Y).then(function(ev){
+    var n=ev.filter(function(e){ return e.iso>=iso; })[0];
+    return n?n:getDini(Y+1).then(function(e2){ return e2[0]; });
+  }).then(function(e){
+    if(my!==ajTok||!e) return;
+    var a=e.iso.split('-'), n=Math.round((Date.UTC(+a[0],+a[1]-1,+a[2])-Date.UTC(ajDay.getFullYear(),ajDay.getMonth(),ajDay.getDate()))/864e5);
+    $('ajBanN').textContent=e.n; $('ajBanL').textContent=n===0?'Bugün':(n===1?'Yarın':n+' Gün Kaldı'); $('ajBan').hidden=false;
+  }).catch(function(){ if(my===ajTok) $('ajBan').hidden=true; });
+}
+function ajLoad(scroll){
+  var my=++ajTok;
+  ajTimesCur=null; ajPaint(); ajBanner(); if(scroll) ajScrollTo();
+  var d=new Date(ajDay.getTime());
+  ajTimes(d).then(function(t){ if(my!==ajTok) return; ajTimesCur=t; var sc=$('ajScroll').scrollTop; ajPaint(); if(scroll) ajScrollTo(); else $('ajScroll').scrollTop=sc; })
+   .catch(function(){ if(my!==ajTok) return; var n=document.createElement('p'); n.className='aj-empty'; n.textContent='Namaz vakitleri alınamadı. İnternet bağlantınızı kontrol edin.'; $('ajAll').appendChild(n); });
+}
+function ajGo(n){ ajDay.setDate(ajDay.getDate()+n); ajLoad(false); $('ajScroll').scrollTop=0; }
+function ajOpen(){ ajDay=new Date(); ajDay.setHours(12,0,0,0); $('ajSheet').hidden=true; $('aj').hidden=false; ajLoad(true); }
+function ajClose(){ $('aj').hidden=true; } CLOSERS.aj=ajClose;
+function ajSheetOpen(){ $('ajText').value=''; $('ajDate').value=ymd(ajDay); $('ajTime').value=''; $('ajSheet').hidden=false; setTimeout(function(){ $('ajText').focus(); },50); }
 function ajAdd(){
   var t=$('ajText').value.trim(); if(!t){ $('ajText').focus(); return; }
-  aj.push({id:Date.now(),t:t,d:$('ajDate').value||'',x:false}); ajSave();
-  $('ajText').value=''; $('ajDate').value=''; ajPaint();
+  var d=$('ajDate').value||'', h=$('ajTime').value||'';
+  aj.push({id:Date.now(),t:t,d:d,h:h,x:false}); ajSave();
+  if(d){ var p=d.split('-'); ajDay=new Date(+p[0],+p[1]-1,+p[2],12); }
+  $('ajSheet').hidden=true; ajLoad(false);
 }
-function ajOpen(){ ajPaint(); $('aj').hidden=false; }
-function ajClose(){ $('aj').hidden=true; } CLOSERS.aj=ajClose;
 $('hAjanda').addEventListener('click',ajOpen); $('ajBack').addEventListener('click',ajClose);
+$('ajPrev').addEventListener('click',function(){ ajGo(-1); }); $('ajNext').addEventListener('click',function(){ ajGo(1); });
+$('ajToday').addEventListener('click',function(){ ajDay=new Date(); ajDay.setHours(12,0,0,0); ajLoad(true); });
+$('ajPlus').addEventListener('click',ajSheetOpen); $('ajCancel').addEventListener('click',function(){ $('ajSheet').hidden=true; });
 $('ajAdd').addEventListener('click',ajAdd);
 $('ajText').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); ajAdd(); } });
-$('ajClear').addEventListener('click',function(){ aj=aj.filter(function(v){return !v.x;}); ajSave(); ajPaint(); });
 
 /* ---------- Başlangıç ---------- */
 var d=read('kuran:dir'); setDir(d==='normal'?'normal':'mushaf');

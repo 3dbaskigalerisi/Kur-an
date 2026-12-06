@@ -58,8 +58,9 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 .stage{position:relative;overflow:auto;overscroll-behavior:contain;display:flex;
   padding:10px calc(var(--sr) + 10px) 10px calc(var(--sl) + 10px);
   touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;background:var(--bg)}
-.sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:#fff;border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
-.sheet canvas{position:absolute;top:0;display:block;background:#fff;filter:contrast(1.12)}
+.sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:var(--paper,#fff);border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
+.sheet::before{content:"";position:absolute;inset:0;background:var(--paper-raw,#fff);filter:contrast(1.12)}
+.sheet canvas{position:absolute;top:0;display:block;background:#fff;filter:contrast(1.12);z-index:1}
 .loadbar{position:absolute;left:0;top:0;right:0;height:2px;overflow:hidden;opacity:0;transition:opacity .15s;pointer-events:none}
 .loadbar.on{opacity:1}
 .loadbar::before{content:"";position:absolute;inset:0;width:35%;background:var(--accent);animation:slide 1s ease-in-out infinite}
@@ -282,7 +283,7 @@ function layoutSheet(cv,size,dx,bg){
   var w=size.w*k, h=size.h*k;
   cv.style.width=w+'px'; cv.style.height=h+'px'; cv.style.left=((pad+dx)*k)+'px';
   sheet.style.width=Math.floor(sw*k)+'px'; sheet.style.height=Math.floor(h)+'px';
-  if(bg) sheet.style.background=bg;
+  if(bg){ sheet.style.setProperty('--paper-raw',bg); sheet.style.setProperty('--paper',bg); }
   sheet.replaceChildren(cv);
 }
 /* Yanlardaki boşluğun rengi sayfanın kağıt rengiyle aynı olsun: tuvalin köşelerinden örnekle,
@@ -304,7 +305,7 @@ function paperColor(cv){
     /* en açık olanı al: kenarda gölge/çizgi varsa o şerit daha koyu çıkar */
     vals.sort(function(a,b){return (b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]);});
     var c=vals[0];
-    function f(v){ v=(v/255-0.5)*CONTRAST+0.5; return Math.max(0,Math.min(255,Math.round(v*255))); }
+    function f(v){ return Math.max(0,Math.min(255,Math.round(v))); }
     return 'rgb('+f(c[0])+','+f(c[1])+','+f(c[2])+')';
   }catch(e){ return '#fff'; }
 }

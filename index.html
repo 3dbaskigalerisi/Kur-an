@@ -338,6 +338,130 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .qb-msg .btn{margin-top:10px}
 .qb-msg[hidden]{display:none}
 @media (max-height:700px){.qb-dial{width:min(100%,46dvh)}.qb-deg{font-size:56px}.qb-info{margin-top:6px;font-size:15px}}
+
+/* Ana ekran kutucukları */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:110px;padding:16px 10px;border-radius:22px;background:#1b1b1d;color:var(--text);text-align:center}
+.tile:active{filter:brightness(1.35)}
+.tile svg{width:38px;height:38px;flex:none}
+.tile b{font-size:17px;font-weight:600}
+.tile.wide{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:14px;min-height:70px;padding:14px 22px}
+.tile.wide svg{width:32px;height:32px}
+
+/* Ortak tam ekran katman */
+.ov[hidden]{display:none}
+.ov{position:fixed;inset:0;z-index:77;background:var(--bg);color:var(--text);display:flex;flex-direction:column;padding-top:calc(var(--st) + 6px);touch-action:manipulation}
+.ov-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;padding:0 calc(var(--sr) + 8px) 0 calc(var(--sl) + 8px)}
+.ov-ttl{flex:1;min-width:0;text-align:center;font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-acts{display:flex;align-items:center}
+.ov-txt{min-height:44px;padding:0 10px;font-size:18px;color:var(--text)}
+.ov-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:6px calc(var(--sr) + 14px) calc(var(--sb) + 28px) calc(var(--sl) + 14px)}
+.ov-in{max-width:560px;margin:0 auto}
+.ov h1.big{margin:6px 4px 4px;font-size:34px;font-weight:700}
+.empty{display:flex;flex-direction:column;align-items:center;gap:12px;margin:90px 20px 0;text-align:center;color:var(--muted);font-size:16px}
+.empty svg{width:64px;height:64px;opacity:.55}
+.empty b{display:block;color:var(--text);font-size:19px;font-weight:600}
+
+/* İmsakiye */
+.im-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;margin-top:10px}
+.im-head h2{margin:0;text-align:center;font-family:var(--serif);font-size:24px;font-weight:600}
+.im-head p{margin:2px 0 0;text-align:center;color:var(--muted);font-size:14px}
+.im-seg{margin-top:12px}
+.im-seg button{min-height:42px}
+.im-r{display:grid;grid-template-columns:48px repeat(6,minmax(0,1fr));align-items:center;padding:6px 8px;min-height:52px;font-size:14px;text-align:center;font-variant-numeric:tabular-nums;border-top:1px solid #2a2a2c}
+.im-r span:first-child{text-align:left}
+.im-r b{display:block;font-size:17px;font-weight:600;line-height:1.15}
+.im-r small{display:block;color:var(--muted);font-size:11px}
+.im-r .k{color:var(--accent);font-weight:600}
+.im-r.h{position:sticky;top:0;z-index:2;margin-top:12px;min-height:38px;background:#26262a;border:0;border-radius:14px;color:var(--muted);font-size:12px}
+.im-card{margin-top:8px;background:#1b1b1d;border-radius:18px}
+.im-card .im-r:first-child{border-top:0;border-radius:18px 18px 0 0}
+.im-card .im-r:last-child{border-radius:0 0 18px 18px}
+.im-r.today{background:#25404f;box-shadow:inset 3px 0 0 var(--accent)}
+
+/* Zikirmatik */
+.zk-list{margin-top:14px;display:grid;gap:10px}
+.zk-row{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 16px;border-radius:20px;background:#1b1b1d;text-align:left;cursor:pointer}
+.zk-row:active{filter:brightness(1.3)}
+.zk-ic{flex:none;width:34px;height:34px}
+.zk-nm{flex:1;min-width:0;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zk-ct{color:var(--muted);font-size:19px;font-variant-numeric:tabular-nums}
+.zk-ct b{color:var(--text);font-weight:400}
+.zk-chev{flex:none;width:18px;height:18px;color:#6c6c70}
+.zk-del{flex:none;min-width:44px;min-height:36px;padding:0 12px;border-radius:18px;background:#ff453a;color:#fff;font-size:14px}
+#zkc{z-index:78;background:#141416}
+.zk-pad{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-user-select:none;user-select:none;padding-bottom:calc(var(--sb) + 40px)}
+.zk-ring{position:relative;width:min(92vw,54dvh);aspect-ratio:1}
+.zk-ring svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .08s}
+.zk-ring.p svg{transform:scale(1.014)}
+.zk-ring .base{fill:none;stroke:#5a5a5c;stroke-width:27}
+.zk-ring .prog{fill:none;stroke:var(--accent);stroke-width:27;transition:stroke-dashoffset .12s linear}
+.zk-ring .dot{fill:#fff;opacity:.3}
+.zk-ring .dot.on{opacity:1}
+.zk-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.zk-big{font-size:clamp(84px,26vw,124px);line-height:1;font-weight:200;font-variant-numeric:tabular-nums}
+.zk-big small{font-size:.26em;color:#8e8e93;margin-left:3px}
+.zk-rounds{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:20px}
+.zk-rounds svg{width:22px;height:22px}
+#zkFb[aria-pressed="false"]{opacity:.4}
+
+/* Açılır pencere */
+.md[hidden]{display:none}
+.md{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.md-box{position:relative;width:100%;max-width:520px;max-height:90%;overflow:auto;background:var(--bar);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 18px calc(var(--sb) + 18px)}
+@media (min-width:640px){.md{align-items:center}.md-box{border-radius:22px;border-bottom:1px solid var(--line)}}
+.md-box h2{margin:0 0 4px;font-family:var(--serif);font-size:21px;font-weight:600}
+.md-box label{display:block;color:var(--muted);font-size:14px;margin:14px 2px 6px}
+.md-box input[type=text]{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;-webkit-appearance:none;appearance:none}
+.md-box input[type=text]:focus{border-color:var(--accent);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 15px;border-radius:20px;background:var(--bar2);font-variant-numeric:tabular-nums}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.md-act{display:flex;gap:10px;margin-top:18px}
+.md-act .btn{flex:1}
+.btn.alt{background:var(--bar2);color:var(--text)}
+.btn.red{background:#ff453a;color:#fff}
+.md-list button{display:block;width:100%;text-align:left;padding:14px 8px;font-size:18px;border-radius:10px;min-height:50px}
+.md-list button:active{background:var(--bar2)}
+.md-list .red{color:#ff6b61}
+
+/* Zekât */
+.zt-h{margin:20px 6px 8px;color:var(--muted);font-size:14px;font-weight:600}
+.zt-card{background:#1b1b1d;border-radius:18px}
+.zt-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 16px;min-height:54px;border-top:1px solid #2a2a2c}
+.zt-row:first-child{border-top:0}
+.zt-row label{flex:1;min-width:0;font-size:16px;line-height:1.25}
+.zt-in{display:flex;align-items:center;gap:6px;flex:none;width:46%}
+.zt-in input{width:100%;height:42px;border:0;background:transparent;text-align:right;font-size:18px;font-variant-numeric:tabular-nums;color:var(--text);-webkit-appearance:none;appearance:none;border-radius:10px;padding:0 6px}
+.zt-in input:focus{outline:none;background:var(--bar2)}
+.zt-in input::placeholder{color:#5d6a72}
+.zt-in em{font-style:normal;color:var(--muted);min-width:1.3em;font-size:15px}
+.zt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 8px 8px 16px;border-bottom:1px solid #2a2a2c}
+.zt-top b{font-size:16px;font-weight:600}
+.zt-st{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.zt-res{margin-top:18px;background:#1b1b1d;border-radius:20px;padding:14px 16px 18px}
+.zt-res .l{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px;color:var(--muted)}
+.zt-res .l b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.zt-big{margin-top:10px;padding-top:14px;border-top:1px solid #2a2a2c;text-align:center}
+.zt-big small{display:block;color:var(--muted);font-size:14px}
+.zt-big b{display:block;margin-top:4px;font-size:40px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.zt-big.no b{font-size:21px;color:var(--text);line-height:1.3}
+
+/* Hutbe */
+.hb-t{margin:8px 4px 2px;font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.15}
+.hb-d{margin:0 4px 14px;color:var(--muted);font-size:15px}
+.hb-txt{margin-top:16px;font-family:var(--serif);font-size:19px;line-height:1.65}
+.hb-txt p{margin:0 0 1em}
+.hb-txt p.fn{font-size:14px;color:var(--muted);line-height:1.45;margin-bottom:.4em}
+.hb-note{margin:14px 2px 0;color:var(--muted);font-size:13px}
+.hb-pg{display:block;width:100%;height:auto;background:#fff;border-radius:4px;margin:0 0 10px}
+.hb-act{display:flex;gap:10px;margin-top:18px}
+.hb-act a{flex:1;text-decoration:none}
+.hb-old{margin-top:26px}
+.hb-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:54px;padding:12px 16px;border-radius:16px;background:#1b1b1d;text-align:left;margin-top:8px}
+.hb-row:active{filter:brightness(1.3)}
+.hb-row b{font-weight:500;font-size:17px}
+.hb-row span{color:var(--muted);font-size:13px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -358,23 +482,36 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
       <button class="story" type="button" data-i="2" data-k="soz" aria-label="Günün özlü sözler hikâyesini aç"><span class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8a65d"/><stop offset="1" stop-color="#a64b2a"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#sg3)"/><path d="M22 44c0-8 3-14 10-17l1.6 3c-4 2-5.6 5-5.8 8H33v10H22zm18 0c0-8 3-14 10-17l1.6 3c-4 2-5.6 5-5.8 8H51v10H40z" fill="#fff6e6"/></svg></span><span>Özlü Sözler</span></button>
       <button class="story" type="button" data-i="3" data-k="dua" aria-label="Günün dua hikâyesini aç"><span class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="sg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c8fd1"/><stop offset="1" stop-color="#073a63"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#sg4)"/><path d="M36 50c-9-1-15-7-16-17 3 1 6 3 8 6 0-8 3-14 8-18 5 4 8 10 8 18 2-3 5-5 8-6-1 10-7 16-16 17z" fill="#ffb347"/><circle cx="36" cy="30" r="9" fill="#ffe3a3" opacity=".5"/></svg></span><span>Dua</span></button>
     </div>
-    <button class="h-book" id="hBook" type="button" aria-label="Kur’ân-ı Kerîm’i aç">
-      <svg viewBox="0 0 64 64" fill="none" stroke="#dcb56c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-        <path d="M32 14c-6-4-14-5-24-4v38c10-1 18 0 24 4 6-4 14-5 24-4V10c-10-1-18 0-24 4z" fill="#0d1a22"/>
-        <path d="M32 14v38"/><path d="M14 20c5 0 9 1 13 3M14 28c5 0 9 1 13 3M14 36c5 0 9 1 13 3M50 20c-5 0-9 1-13 3M50 28c-5 0-9 1-13 3M50 36c-5 0-9 1-13 3" stroke-width="1.6"/>
-      </svg>
-      <div><b>Kur’ân-ı Kerîm</b><span>Mushaf sayfalarını aç</span></div>
-    </button>
-    <button class="h-book" id="hQibla" type="button" aria-label="Kıble Pusulası’nı aç">
-      <svg viewBox="0 0 64 64" fill="none" stroke="#dcb56c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-        <circle cx="32" cy="32" r="26" stroke-width="1.6" stroke-dasharray="2 5"/>
-        <path d="M32 6v6" stroke="#ff4d3d" stroke-width="3.2"/>
-        <path d="M20 26l12-5 12 5v14l-12 5-12-5z" fill="#0d1a22"/>
-        <path d="M20 26l12 5 12-5M32 31v14"/>
-        <path d="M20 33l12 5 12-5" stroke-width="1.6"/>
-      </svg>
-      <div><b>Kıble Pusulası</b><span>Kâbe yönünü bul</span></div>
-    </button>
+    <div class="tiles">
+      <button class="tile" id="hBook" type="button" aria-label="Kur’ân-ı Kerîm’i aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 9c-4-3-10-4-16-3v24c6-1 12 0 16 3 4-3 10-4 16-3V6c-6-1-12 0-16 3z"/><path d="M20 9v24"/></svg>
+        <b>Kur’ân-ı Kerîm</b>
+      </button>
+      <button class="tile" id="hQibla" type="button" aria-label="Kıble Pusulası’nı aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="20" cy="20" r="15" stroke-width="1.5"/><path d="M20 2.5v4.500" stroke="#ff4d3d" stroke-width="3"/><path d="M13 18l7-3 7 3v8l-7 3-7-3z"/><path d="M13 18l7 3 7-3M20 21v8"/></svg>
+        <b>Kıble Pusulası</b>
+      </button>
+      <button class="tile" id="hImsak" type="button" aria-label="İmsakiye’yi aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="8" width="30" height="27" rx="5"/><path d="M5 16h30M13 4v7M27 4v7"/><path d="M23 30a5 5 0 1 1-3.500-9 4 4 0 0 0 3.500 9z"/></svg>
+        <b>İmsakiye</b>
+      </button>
+      <button class="tile" id="hLib" type="button" aria-label="Kütüphane’yi aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 35h30"/><rect x="8" y="12" width="7" height="23" rx="1.500"/><rect x="17" y="6" width="7" height="29" rx="1.500"/><path d="m26.500 14 6.500-1.800 4 21.500-6.500 1.600z" transform="translate(-4 0)"/></svg>
+        <b>Kütüphane</b>
+      </button>
+      <button class="tile" id="hZikir" type="button" aria-label="Zikirmatik’i aç">
+        <svg viewBox="0 0 34 34"><rect x="7" y="3" width="20" height="28" rx="8" fill="#1fa6c9"/><rect x="11" y="8" width="12" height="6" rx="2" fill="#0b2a33"/><circle cx="14" cy="22" r="4" fill="#ff6a3d"/><circle cx="22" cy="20" r="1.600" fill="#ff6a3d"/></svg>
+        <b>Zikirmatik</b>
+      </button>
+      <button class="tile" id="hZekat" type="button" aria-label="Zekât Hesaplama’yı aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="10.500" stroke-width="1.400"/><path d="M20 13.500l1.900 4.600 4.600 1.900-4.600 1.900-1.900 4.600-1.900-4.600-4.600-1.900 4.600-1.900z"/></svg>
+        <b>Zekât Hesaplama</b>
+      </button>
+      <button class="tile wide" id="hHutbe" type="button" aria-label="Haftanın Hutbesi’ni aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 5h15l6 6v24H10z"/><path d="M25 5v6h6M15 18h11M15 24h11M15 30h7"/></svg>
+        <b>Haftanın Hutbesi</b>
+      </button>
+    </div>
     <div id="hFeeds"></div>
   </div>
 </section>
@@ -476,6 +613,61 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
     <div class="qb-msg" id="qMsg" aria-live="polite" hidden></div>
   </div>
 </section>
+
+<section class="ov" id="lib" hidden role="dialog" aria-modal="true" aria-label="Kütüphane">
+  <div class="ov-top"><button class="sv-ico" id="libBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Kütüphane</div><span style="width:48px"></span></div>
+  <div class="ov-body"><div class="ov-in">
+    <div class="empty"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 35h30"/><rect x="8" y="12" width="7" height="23" rx="1.500"/><rect x="17" y="6" width="7" height="29" rx="1.500"/><path d="m22.500 14 6.500-1.800 4 21.500-6.500 1.600z"/></svg><div><b>Kütüphane boş</b>Henüz içerik eklenmedi.</div></div>
+  </div></div>
+</section>
+
+<section class="ov" id="im" hidden role="dialog" aria-modal="true" aria-label="İmsakiye">
+  <div class="ov-top"><button class="sv-ico" id="imBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">İmsakiye</div><span style="width:48px"></span></div>
+  <div class="ov-body"><div class="ov-in">
+    <div class="seg im-seg"><button id="imAy" type="button" aria-pressed="true">Aylık</button><button id="imRz" type="button" aria-pressed="false">Ramazan</button></div>
+    <div class="im-head"><button class="sv-ico" id="imPrev" type="button" aria-label="Önceki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><div><h2 id="imT"></h2><p id="imS"></p></div><button class="sv-ico" id="imNext" type="button" aria-label="Sonraki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+    <div id="imBox"></div>
+  </div></div>
+</section>
+
+<section class="ov" id="zk" hidden role="dialog" aria-modal="true" aria-label="Zikirmatik">
+  <div class="ov-top"><button class="sv-ico" id="zkBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="ov-acts"><button class="sv-ico" id="zkAdd" type="button" aria-label="Yeni zikirmatik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button><button class="ov-txt" id="zkEditBtn" type="button">Düzenle</button></div></div>
+  <div class="ov-body"><div class="ov-in"><h1 class="big">Zikirmatik</h1><div class="zk-list" id="zkList"></div></div></div>
+</section>
+
+<section class="ov" id="zkc" hidden role="dialog" aria-modal="true" aria-label="Zikirmatik sayacı">
+  <div class="ov-top"><button class="sv-ico" id="zkcBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl" id="zkcTtl"></div>
+    <div class="ov-acts"><button class="sv-ico" id="zkFb" type="button" aria-pressed="true" aria-label="Titreşim ve ses"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4.500 13.500H11L10 22l8.500-11.500H12z"/></svg></button><button class="sv-ico" id="zkcMenu" type="button" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div>
+  <div class="zk-pad" id="zkPad" role="button" aria-label="Say"><div class="zk-ring" id="zkRing"><svg viewBox="0 0 360 360" aria-hidden="true"></svg><div class="zk-num"><div class="zk-big" id="zkBig">0</div><div class="zk-rounds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span id="zkRounds">0</span></div></div></div></div>
+</section>
+
+<section class="ov" id="zt" hidden role="dialog" aria-modal="true" aria-label="Zekât Hesaplama">
+  <div class="ov-top"><button class="sv-ico" id="ztBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Zekât Hesaplama</div><span style="width:48px"></span></div>
+  <div class="ov-body"><div class="ov-in">
+    <h3 class="zt-h">Güncel fiyatlar</h3>
+    <div class="zt-card" id="ztPrices"><div class="zt-top"><div><b>Piyasa fiyatları</b><span class="zt-st" id="ztSt">Yükleniyor…</span></div><button class="sv-ico" id="ztRef" type="button" aria-label="Fiyatları yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.500-4M4 4v4h4M4 13a8 8 0 0 0 14.500 4M20 20v-4h-4"/></svg></button></div></div>
+    <h3 class="zt-h">Varlıklarınız</h3>
+    <div class="zt-card" id="ztAssets"></div>
+    <h3 class="zt-h">Borçlar</h3>
+    <div class="zt-card" id="ztDebts"></div>
+    <div class="zt-res" id="ztRes"></div>
+    <p class="hb-note">Nisap, Diyanet’e göre 80,18 gr altın değeridir; zekât oranı kırkta bir (%2,5). Zekât için nisap miktarı malın üzerinden bir kameri yıl geçmiş olmalı, asli ihtiyaçlar hesaba katılmaz. Fiyatlar uluslararası ons fiyatından hesaplanır, kuyumcu fiyatından farklı olabilir; alanları dilediğiniz gibi değiştirebilirsiniz. Bu araç bilgilendirme amaçlıdır; kesin hüküm için din görevlisine danışın.</p>
+  </div></div>
+</section>
+
+<section class="ov" id="hb" hidden role="dialog" aria-modal="true" aria-label="Haftanın Hutbesi">
+  <div class="ov-top"><button class="sv-ico" id="hbBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Haftanın Hutbesi</div><span style="width:48px"></span></div>
+  <div class="ov-body" id="hbScroll"><div class="ov-in">
+    <h1 class="hb-t" id="hbT"></h1><p class="hb-d" id="hbD"></p>
+    <div class="seg" id="hbSeg" hidden><button id="hbModeT" type="button" aria-pressed="true">Metin</button><button id="hbModeP" type="button" aria-pressed="false">PDF görünümü</button></div>
+    <div id="hbBody"></div>
+    <div class="hb-act" id="hbAct"></div>
+    <div class="hb-old" id="hbOld" hidden><h3 class="zt-h">Önceki hutbeler</h3><div id="hbList"></div></div>
+  </div></div>
+</section>
+
+<div class="md" id="zkMd" hidden><div class="scrim" id="zkMdScrim"></div><div class="md-box" id="zkMdBox" role="dialog" aria-modal="true"></div></div>
 
 <div class="menu" id="menu" hidden>
   <div class="scrim" data-close></div>
@@ -1345,6 +1537,463 @@ $('qBack').addEventListener('click',closeQibla);
 $('qCity').addEventListener('click',function(){ locate(true); });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&qb.on) closeQibla(); });
 document.addEventListener('visibilitychange',function(){ if(qb.on&&!document.hidden&&!qb.wl) qWake(); });
+
+
+/* ---------- Kütüphane, İmsakiye, Zikirmatik ---------- */
+var CLOSERS={};
+document.addEventListener('keydown',function(e){
+  var tag=(e.target.tagName||'').toLowerCase();
+  if(e.key==='Escape'){
+    var o=['zkMd','zkc','zk','zt','hb','im','lib'];
+    for(var i=0;i<o.length;i++){ if(!$(o[i]).hidden){ CLOSERS[o[i]](); return; } }
+  } else if(!$('zkc').hidden && $('zkMd').hidden && (e.key===' '||e.key==='ArrowUp') && tag!=='input' && tag!=='button'){
+    e.preventDefault(); zkTap();
+  }
+});
+function mkBtn(t,cls,fn){ var b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=t; b.addEventListener('click',fn); return b; }
+function armBtn(t,cls,fn){
+  var b=mkBtn(t,cls,function(){
+    if(b.dataset.arm){ fn(); return; }
+    b.dataset.arm='1'; b.textContent='Emin misiniz? Tekrar dokunun';
+    setTimeout(function(){ if(b.isConnected){ delete b.dataset.arm; b.textContent=t; } },3000);
+  });
+  return b;
+}
+
+/* Kütüphane (şimdilik boş) */
+function libClose(){ $('lib').hidden=true; } CLOSERS.lib=libClose;
+$('hLib').addEventListener('click',function(){ $('lib').hidden=false; });
+$('libBack').addEventListener('click',libClose);
+
+/* İmsakiye */
+var MAB=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+var imAy=true, imY=0, imM=0, imHY=0, imTok=0;
+function hijriNow(){
+  try{
+    var y=0,m=0;
+    new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric'}).formatToParts(new Date()).forEach(function(x){
+      if(x.type==='year') y=parseInt(x.value,10); if(x.type==='month') m=parseInt(x.value,10);
+    });
+    if(y>1300 && m>0) return {y:y,m:m};
+  }catch(e){}
+  return {y:Math.floor(1389.4+Date.now()/86400000/354.367),m:1};
+}
+function imParse(arr){
+  return (arr||[]).map(function(o){
+    var p=String(o.date.gregorian.date).split('-'), tm=o.timings;
+    function g(k){ return String(tm[k]).slice(0,5).replace(/[^0-9:]/g,''); }
+    return {y:+p[2],m:+p[1],d:+p[0],t:[g('Fajr'),g('Sunrise'),g('Dhuhr'),g('Asr'),g('Maghrib'),g('Isha')]};
+  });
+}
+function imPaint(rows){
+  var box=$('imBox'); box.innerHTML='';
+  var h=document.createElement('div'); h.className='im-r h';
+  h.innerHTML='<span>'+(imAy?'Gün':'Gün')+'</span><span>İmsak</span><span>Güneş</span><span>Öğle</span><span>İkindi</span><span>Akşam</span><span>Yatsı</span>';
+  box.appendChild(h);
+  var card=document.createElement('div'); card.className='im-card'; box.appendChild(card);
+  var now=new Date(), todayEl=null;
+  rows.forEach(function(r,i){
+    var row=document.createElement('div'); row.className='im-r';
+    var dt=new Date(r.y,r.m-1,r.d);
+    var first=imAy?'<b>'+r.d+'</b><small>'+DAYAB[dt.getDay()]+'</small>':'<b>'+(i+1)+'</b><small>'+r.d+' '+MAB[r.m-1]+'</small>';
+    row.innerHTML='<span>'+first+'</span>'+r.t.map(function(x,k){ return '<span'+((k===0||k===4)?' class="k"':'')+'>'+x+'</span>'; }).join('');
+    if(r.y===now.getFullYear()&&r.m===now.getMonth()+1&&r.d===now.getDate()){ row.classList.add('today'); todayEl=row; }
+    card.appendChild(row);
+  });
+  if(!imAy && rows.length){
+    var a=rows[0], z=rows[rows.length-1];
+    $('imS').textContent=a.d+' '+MAB[a.m-1]+' – '+z.d+' '+MAB[z.m-1]+' '+z.y+' · '+here.city;
+  }
+  if(todayEl) setTimeout(function(){ try{ todayEl.scrollIntoView({block:'center'}); }catch(e){} },60);
+}
+function imLoad(){
+  var my=++imTok, key=locKey()+(imAy?':'+imY+'-'+imM:':r'+imHY), ck='kuran:im:'+key, c=getJSON(ck), box=$('imBox');
+  document.querySelector('#imAy').setAttribute('aria-pressed',String(imAy));
+  document.querySelector('#imRz').setAttribute('aria-pressed',String(!imAy));
+  $('imT').textContent=imAy?new Date(imY,imM-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'}):'Ramazan '+imHY;
+  $('imS').textContent=here.city;
+  if(c&&c.rows&&c.rows.length){ imPaint(c.rows); if(Date.now()-c.at<864e5) return; }
+  else box.innerHTML='<p class="hint" style="text-align:center;margin:40px 0">Yükleniyor…</p>';
+  var url=(imAy?'https://api.aladhan.com/v1/calendar/'+imY+'/'+imM:'https://api.aladhan.com/v1/hijriCalendar/'+imHY+'/9')+'?latitude='+here.lat+'&longitude='+here.lon+'&method=13';
+  fetchJSON(url).then(function(j){
+    var rows=imParse(j.data); if(!rows.length) throw 0;
+    save(ck,JSON.stringify({at:Date.now(),rows:rows})); if(my===imTok) imPaint(rows);
+  }).catch(function(){
+    if(my!==imTok || (c&&c.rows&&c.rows.length)) return;
+    box.innerHTML='<div class="d-msg">İmsakiye alınamadı. İnternet bağlantınızı kontrol edin.<br><button class="btn" id="imRetry" type="button">Tekrar dene</button></div>';
+    $('imRetry').addEventListener('click',imLoad);
+  });
+}
+function imOpen(){
+  var n=new Date(), h=hijriNow();
+  imY=n.getFullYear(); imM=n.getMonth()+1; imHY=h.m>9?h.y+1:h.y; imAy=true;
+  $('im').hidden=false; imLoad();
+}
+function imClose(){ $('im').hidden=true; } CLOSERS.im=imClose;
+$('hImsak').addEventListener('click',imOpen);
+$('imBack').addEventListener('click',imClose);
+$('imAy').addEventListener('click',function(){ imAy=true; imLoad(); });
+$('imRz').addEventListener('click',function(){ imAy=false; imLoad(); });
+$('imPrev').addEventListener('click',function(){ if(imAy){ imM--; if(imM<1){ imM=12; imY--; } } else imHY--; imLoad(); });
+$('imNext').addEventListener('click',function(){ if(imAy){ imM++; if(imM>12){ imM=1; imY++; } } else imHY++; imLoad(); });
+
+/* Zikirmatik */
+var ZK=getJSON('kuran:zikir'); if(!Array.isArray(ZK)) ZK=[{id:'z1',n:'Zikirmatik',c:0,t:99,r:0}];
+var zkEdit=false, zkCur=null, zkFbOn=read('kuran:zkfb')!=='0', zkWL=null, zkAC=null;
+var ZKICON='<svg class="zk-ic" viewBox="0 0 34 34" aria-hidden="true"><rect x="7" y="3" width="20" height="28" rx="8" fill="#1fa6c9"/><rect x="11" y="8" width="12" height="6" rx="2" fill="#0b2a33"/><circle cx="14" cy="22" r="4" fill="#ff6a3d"/><circle cx="22" cy="20" r="1.600" fill="#ff6a3d"/></svg>';
+function zkSave(){ save('kuran:zikir',JSON.stringify(ZK)); }
+function zkFind(id){ for(var i=0;i<ZK.length;i++){ if(ZK[i].id===id) return ZK[i]; } return null; }
+function zkUid(){ return 'z'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+function zkRender(){
+  var box=$('zkList'); box.innerHTML='';
+  $('zkEditBtn').textContent=zkEdit?'Bitti':'Düzenle';
+  if(!ZK.length){ box.innerHTML='<div class="empty" style="margin-top:70px"><div><b>Zikirmatik yok</b>Sağ üstteki + ile kendi zikirmatiğinizi oluşturun.</div></div>'; return; }
+  ZK.forEach(function(z){
+    var r=document.createElement('div'); r.className='zk-row'; r.setAttribute('role','button'); r.tabIndex=0;
+    r.innerHTML=ZKICON+'<span class="zk-nm"></span><span class="zk-ct"><b></b></span>';
+    r.querySelector('.zk-nm').textContent=z.n;
+    var ct=r.querySelector('.zk-ct'); ct.firstChild.textContent=z.c; if(z.t>0) ct.appendChild(document.createTextNode('/'+z.t));
+    if(zkEdit){
+      var d=mkBtn('Sil','zk-del',function(e){
+        e.stopPropagation();
+        if(d.dataset.arm){ zkDelete(z.id); return; }
+        d.dataset.arm='1'; d.textContent='Silinsin mi?';
+        setTimeout(function(){ if(d.isConnected){ delete d.dataset.arm; d.textContent='Sil'; } },3000);
+      });
+      r.insertBefore(d,r.firstChild);
+    } else r.insertAdjacentHTML('beforeend','<svg class="zk-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>');
+    function act(){ if(zkEdit) zkForm(z); else zkcOpen(z.id); }
+    r.addEventListener('click',act);
+    r.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
+    box.appendChild(r);
+  });
+}
+function zkDelete(id){
+  ZK=ZK.filter(function(z){ return z.id!==id; }); zkSave(); zkMdClose();
+  if(!$('zkc').hidden) zkcClose(); zkRender();
+}
+function zkOpen(){ zkEdit=false; zkRender(); $('zk').hidden=false; }
+function zkClose(){ $('zk').hidden=true; } CLOSERS.zk=zkClose;
+$('hZikir').addEventListener('click',zkOpen);
+$('zkBack').addEventListener('click',zkClose);
+$('zkEditBtn').addEventListener('click',function(){ zkEdit=!zkEdit; zkRender(); });
+$('zkAdd').addEventListener('click',function(){ zkForm(null); });
+
+/* Açılır pencere */
+function zkMdClose(){ $('zkMd').hidden=true; } CLOSERS.zkMd=zkMdClose;
+$('zkMdScrim').addEventListener('click',zkMdClose);
+function zkForm(z){
+  var box=$('zkMdBox');
+  box.innerHTML='<h2></h2><label for="zkN">Zikir adı</label><input id="zkN" type="text" maxlength="40" placeholder="Örn. Salavat" autocomplete="off"><label>Hedef sayı</label><div class="chips" id="zkChips"></div><label for="zkT">Özel hedef (0 = sınırsız)</label><input id="zkT" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"><div class="md-act" id="zkAct"></div>';
+  box.querySelector('h2').textContent=z?'Zikirmatiği düzenle':'Yeni zikirmatik';
+  var nI=$('zkN'), tI=$('zkT'), ch=$('zkChips');
+  nI.value=z?z.n:''; tI.value=String(z?z.t:33);
+  function sync(){ Array.prototype.forEach.call(ch.children,function(b){ b.setAttribute('aria-pressed',String(b.dataset.v===tI.value.trim())); }); }
+  [33,99,100,500,1000].forEach(function(v){
+    var b=mkBtn(String(v),'',function(){ tI.value=String(v); sync(); }); b.dataset.v=String(v); b.setAttribute('aria-pressed','false'); ch.appendChild(b);
+  });
+  tI.addEventListener('input',function(){ tI.value=tI.value.replace(/\D/g,''); sync(); });
+  sync();
+  var act=$('zkAct');
+  act.appendChild(mkBtn('Vazgeç','btn alt',zkMdClose));
+  act.appendChild(mkBtn('Kaydet','btn',function(){
+    var n=nI.value.trim()||('Zikir '+(ZK.length+1)), t=parseInt(tI.value,10); if(isNaN(t)||t<0) t=0; if(t>99999) t=99999;
+    if(z){ z.n=n; z.t=t; if(t>0&&z.c>t) z.c=t; zkSave(); zkMdClose(); zkRender(); if(!$('zkc').hidden) zkcPaint(); }
+    else { var nz={id:zkUid(),n:n,c:0,t:t,r:0}; ZK.push(nz); zkSave(); zkMdClose(); zkRender(); zkcOpen(nz.id); }
+  }));
+  if(z){ var row=document.createElement('div'); row.className='md-act'; row.appendChild(armBtn('Sil','btn red',function(){ zkDelete(z.id); })); box.appendChild(row); }
+  $('zkMd').hidden=false;
+  if(!z) setTimeout(function(){ try{ nI.focus(); }catch(e){} },80);
+}
+
+/* Sayaç ekranı */
+var zkDots=[], zkProg=null, ZR=143, ZC=2*Math.PI*143;
+function zkBuild(){
+  var svg=$('zkRing').querySelector('svg'); if(svg.firstChild) return;
+  function E(n,a){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); svg.appendChild(e); return e; }
+  E('circle',{cx:180,cy:180,r:ZR,'class':'base'});
+  zkProg=E('circle',{cx:180,cy:180,r:ZR,'class':'prog',transform:'rotate(-90 180 180)','stroke-dasharray':ZC.toFixed(2),'stroke-dashoffset':ZC.toFixed(2)});
+  for(var i=0;i<72;i++){ var a=i*5*Math.PI/180; zkDots.push(E('circle',{cx:(180+Math.sin(a)*169).toFixed(2),cy:(180-Math.cos(a)*169).toFixed(2),r:2.4,'class':'dot'})); }
+}
+function zkcPaint(){
+  var z=zkFind(zkCur); if(!z) return;
+  $('zkcTtl').textContent=z.n;
+  $('zkBig').innerHTML=z.c+(z.t>0?'<small>/'+z.t+'</small>':'');
+  $('zkRounds').textContent=z.r;
+  var p=z.t>0?z.c/z.t:(z.c%100)/100, on=Math.round(p*72);
+  zkProg.setAttribute('stroke-dashoffset',(ZC*(1-p)).toFixed(2));
+  zkDots.forEach(function(d,i){ d.setAttribute('class',i<on?'dot on':'dot'); });
+}
+function zkTick(strong){
+  try{
+    zkAC=zkAC||new (window.AudioContext||window.webkitAudioContext)(); if(zkAC.state==='suspended') zkAC.resume();
+    var o=zkAC.createOscillator(), g=zkAC.createGain(), t=zkAC.currentTime, d=strong?.2:.045;
+    o.type='sine'; o.frequency.value=strong?660:1100; o.connect(g); g.connect(zkAC.destination);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(strong?.18:.09,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.start(t); o.stop(t+d+.01);
+  }catch(e){}
+}
+function zkFeel(done){
+  if(!zkFbOn) return;
+  if(navigator.vibrate){ try{ navigator.vibrate(done?[60,40,60]:12); }catch(e){} } else zkTick(done);
+}
+var zkPT=0;
+function zkTap(){
+  var z=zkFind(zkCur); if(!z) return;
+  if(z.t>0&&z.c>=z.t) z.c=0;
+  z.c++;
+  var done=z.t>0&&z.c===z.t; if(done) z.r++;
+  zkSave(); zkcPaint(); zkFeel(done);
+  var rg=$('zkRing'); rg.classList.add('p'); clearTimeout(zkPT); zkPT=setTimeout(function(){ rg.classList.remove('p'); },90);
+}
+function zkcOpen(id){
+  zkCur=id; zkBuild(); zkcPaint(); $('zkc').hidden=false;
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ zkWL=l; }).catch(function(){}); }catch(e){}
+}
+function zkcClose(){
+  $('zkc').hidden=true; zkCur=null;
+  try{ if(zkWL){ zkWL.release(); zkWL=null; } }catch(e){}
+  zkRender();
+}
+CLOSERS.zkc=zkcClose;
+$('zkcBack').addEventListener('click',zkcClose);
+$('zkPad').addEventListener('pointerdown',function(e){ if(e.pointerType==='mouse'&&e.button!==0) return; e.preventDefault(); zkTap(); });
+$('zkFb').setAttribute('aria-pressed',String(zkFbOn));
+$('zkFb').addEventListener('click',function(){ zkFbOn=!zkFbOn; save('kuran:zkfb',zkFbOn?'1':'0'); $('zkFb').setAttribute('aria-pressed',String(zkFbOn)); if(zkFbOn) zkFeel(false); });
+$('zkcMenu').addEventListener('click',function(){
+  var z=zkFind(zkCur); if(!z) return;
+  var box=$('zkMdBox'); box.innerHTML='<h2></h2><div class="md-list"></div>';
+  box.querySelector('h2').textContent=z.n;
+  var l=box.querySelector('.md-list');
+  l.appendChild(mkBtn('Düzenle','',function(){ zkForm(z); }));
+  var rs=mkBtn('Sayacı sıfırla','',function(){
+    if(rs.dataset.arm){ z.c=0; z.r=0; zkSave(); zkcPaint(); zkMdClose(); return; }
+    rs.dataset.arm='1'; rs.textContent='Emin misiniz? Tekrar dokunun';
+    setTimeout(function(){ if(rs.isConnected){ delete rs.dataset.arm; rs.textContent='Sayacı sıfırla'; } },3000);
+  });
+  l.appendChild(rs);
+  l.appendChild(armBtn('Sil','red',function(){ zkDelete(z.id); }));
+  $('zkMd').hidden=false;
+});
+
+/* ---------- Zekât Hesaplama ---------- */
+var ZT_A=[['cash','Nakit ve banka hesapları','₺'],['gold','Altın','gr'],['silver','Gümüş','gr'],['usd','Dolar','$'],['eur','Euro','€'],['trade','Ticaret malları','₺'],['recv','Alacaklar (tahsili kesin)','₺'],['inv','Hisse, fon ve diğer yatırımlar','₺']];
+var ZT_P=[['g','Gram altın','₺'],['s','Gram gümüş','₺'],['u','Dolar kuru','₺'],['e','Euro kuru','₺']];
+var NISAB_G=80.18, ZTS=getJSON('kuran:zekat'); if(!ZTS||typeof ZTS!=='object') ZTS={}; ZTS.v=ZTS.v||{}; ZTS.p=ZTS.p||{}; ZTS.m=ZTS.m||{};
+var ztBuilt=false, ztIn={};
+function pn(s){
+  s=String(s||'').replace(/[^\d.,\-]/g,''); if(!s) return 0;
+  if(s.indexOf(',')>-1) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  var n=parseFloat(s); return isFinite(n)?n:0;
+}
+function fN(n){ return n? n.toLocaleString('tr-TR',{maximumFractionDigits:2}) : ''; }
+function fTL(n){ return n.toLocaleString('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2}); }
+function ztSave(){ save('kuran:zekat',JSON.stringify(ZTS)); }
+function ztRow(card,key,label,unit,bag,price){
+  var r=document.createElement('div'); r.className='zt-row';
+  r.innerHTML='<label></label><span class="zt-in"><input type="text" inputmode="decimal" autocomplete="off" placeholder="0"><em></em></span>';
+  r.querySelector('label').textContent=label; r.querySelector('em').textContent=unit;
+  var inp=r.querySelector('input'), id='zt_'+(price?'p_':'v_')+key; inp.id=id; r.querySelector('label').setAttribute('for',id);
+  inp.value=fN(bag[key]);
+  inp.addEventListener('input',function(){ bag[key]=pn(inp.value); if(price) ZTS.m[key]=1; ztSave(); ztCalc(); });
+  inp.addEventListener('focus',function(){ try{ inp.select(); }catch(e){} });
+  inp.addEventListener('blur',function(){ inp.value=fN(bag[key]); });
+  ztIn[(price?'p_':'v_')+key]=inp; card.appendChild(r);
+}
+function ztBuild(){
+  if(ztBuilt) return; ztBuilt=true;
+  ZT_P.forEach(function(x){ ztRow($('ztPrices'),x[0],x[1],x[2],ZTS.p,true); });
+  ZT_A.forEach(function(x){ ztRow($('ztAssets'),x[0],x[1],x[2],ZTS.v,false); });
+  ztRow($('ztDebts'),'debt','Bir yıl içinde ödenecek borçlar','₺',ZTS.v,false);
+}
+function ztCalc(){
+  var v=ZTS.v, p=ZTS.p, g=p.g||0;
+  var total=(v.cash||0)+(v.gold||0)*g+(v.silver||0)*(p.s||0)+(v.usd||0)*(p.u||0)+(v.eur||0)*(p.e||0)+(v.trade||0)+(v.recv||0)+(v.inv||0);
+  var debt=v.debt||0, net=total-debt, nisab=NISAB_G*g, box=$('ztRes');
+  function L(a,b){ return '<div class="l"><span>'+a+'</span><b>'+b+'</b></div>'; }
+  var h=L('Toplam varlık',fTL(total))+L('Düşülecek borç','− '+fTL(debt))+L('Net varlık',fTL(net))+L('Nisap (80,18 gr altın)',g>0?fTL(nisab):'—');
+  if(g<=0) h+='<div class="zt-big no"><b>Gram altın fiyatını girin</b></div>';
+  else if(net>=nisab && net>0) h+='<div class="zt-big"><small>Vermeniz gereken zekât (%2,5)</small><b>'+fTL(net/40)+'</b></div>';
+  else h+='<div class="zt-big no"><b>Net varlığınız nisap miktarına ulaşmıyor; zekât gerekmez.</b></div>';
+  box.innerHTML=h;
+}
+function ztStatus(t){ $('ztSt').textContent=t; }
+function ztApply(r){
+  var m={g:r.g,s:r.s,u:r.u,e:r.e};
+  for(var k in m){ if(m[k]>0 && !ZTS.m[k]){ ZTS.p[k]=Math.round(m[k]*100)/100; if(ztIn['p_'+k]&&document.activeElement!==ztIn['p_'+k]) ztIn['p_'+k].value=fN(ZTS.p[k]); } }
+  ztSave(); ztCalc();
+  if(r.at) ztStatus('Güncel · '+new Date(r.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
+}
+function ztRates(force){
+  var c=getJSON('kuran:rates');
+  if(c){ ztApply(c); if(!force && Date.now()-c.at<30*60*1000) return; }
+  ztStatus('Güncelleniyor…');
+  function F(u){ return fetchJSON(u).catch(function(){ return null; }); }
+  Promise.all([F('https://open.er-api.com/v6/latest/USD'),F('https://api.gold-api.com/price/XAU'),F('https://api.gold-api.com/price/XAG')]).then(function(a){
+    var fx=a[0]&&a[0].rates, usd=fx&&fx.TRY, o={at:Date.now()};
+    var xau=(a[1]&&a[1].price)||(fx&&fx.XAU?1/fx.XAU:0), xag=(a[2]&&a[2].price)||(fx&&fx.XAG?1/fx.XAG:0);
+    if(usd>0){ o.u=usd; if(fx.EUR>0) o.e=usd/fx.EUR; if(xau>0) o.g=xau/31.1034768*usd; if(xag>0) o.s=xag/31.1034768*usd; }
+    if(!(o.u>0) || !(o.g>0)){
+      if(c) ztStatus('Güncellenemedi · son veri '+new Date(c.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}));
+      else ztStatus('Güncel fiyat alınamadı. Fiyatları elle girebilirsiniz.');
+      return;
+    }
+    save('kuran:rates',JSON.stringify(o)); ztApply(o);
+  });
+}
+function ztOpen(){ ztBuild(); $('zt').hidden=false; ztCalc(); ztRates(false); }
+function ztClose(){ $('zt').hidden=true; } CLOSERS.zt=ztClose;
+$('hZekat').addEventListener('click',ztOpen);
+$('ztBack').addEventListener('click',ztClose);
+$('ztRef').addEventListener('click',function(){ ZTS.m={}; ztSave(); ztRates(true); });
+
+/* ---------- Haftanın Hutbesi ---------- */
+var HB_URL='https://raw.githubusercontent.com/TalhaY61/open-hutbe-api/main/hutbes.json';
+var hbL=null, hbCur=null, hbMode='text', hbTok=0, hbDocs={};
+function hbDate(iso){ return new Date(iso+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'}); }
+function hbList(){
+  var c=getJSON('kuran:hutbe');
+  if(c&&c.l&&c.l.length&&Date.now()-c.at<6*3600*1000) return Promise.resolve(c.l);
+  return fetchJSON(HB_URL).then(function(a){
+    var l=a.filter(function(x){ return x.language==='tr'&&x.date&&x.title&&x.source_pdf_url; })
+      .map(function(x){ return {d:x.date,t:x.title,p:x.pdf_url||'',s:x.source_pdf_url,w:x.source_doc_url||''}; });
+    l.sort(function(a,b){ return a.d<b.d?1:(a.d>b.d?-1:0); }); l=l.slice(0,30);
+    if(!l.length) throw 0;
+    save('kuran:hutbe',JSON.stringify({at:Date.now(),l:l})); return l;
+  }).catch(function(e){ if(c&&c.l&&c.l.length) return c.l; throw e; });
+}
+function hbDoc(it){
+  var k=it.s;
+  if(!hbDocs[k]){
+    var tryU=function(u){ return pdfjsLib.getDocument({url:u}).promise; };
+    hbDocs[k]=(it.p?tryU(it.p).catch(function(){ return tryU(it.s); }):tryU(it.s)).catch(function(e){ delete hbDocs[k]; throw e; });
+  }
+  return hbDocs[k];
+}
+function hbExtract(doc,title){
+  var jobs=[], i; for(i=1;i<=doc.numPages;i++) jobs.push(doc.getPage(i).then(function(p){ return p.getTextContent(); }));
+  return Promise.all(jobs).then(function(pages){
+    var lines=[], hadAr=false, AR=/[\u0590-\u08FF\uFB50-\uFEFF]/g;
+    pages.forEach(function(pc,pi){
+      var rows=[];
+      pc.items.forEach(function(it){
+        if(!it.transform||it.str===undefined) return;
+        var y=it.transform[5], r=null, k;
+        for(k=0;k<rows.length;k++){ if(Math.abs(rows[k].y-y)<2.5){ r=rows[k]; break; } }
+        if(!r){ r={y:y,it:[]}; rows.push(r); } r.it.push(it);
+      });
+      rows.sort(function(a,b){ return b.y-a.y; });
+      rows.forEach(function(r){
+        r.it.sort(function(a,b){ return a.transform[4]-b.transform[4]; });
+        var s='', end=null, x0=r.it[0].transform[4], x1=x0;
+        r.it.forEach(function(it){
+          var x=it.transform[4], h=Math.abs(it.transform[3])||10;
+          if(end!==null && x-end>h*0.18 && s.slice(-1)!==' ' && it.str.charAt(0)!==' ') s+=' ';
+          s+=it.str; end=x+it.width; if(end>x1) x1=end;
+        });
+        var ar=(s.match(AR)||[]).length, tot=s.replace(/\s/g,'').length;
+        if(ar){ hadAr=true; if(ar/Math.max(1,tot)>0.3) return; s=s.replace(AR,''); }
+        s=s.replace(/\s+/g,' ').trim(); if(!s||/^\d+$/.test(s)) return;
+        lines.push({s:s,y:r.y,x0:x0,x1:x1,p:pi});
+      });
+    });
+    var gaps=[], j, maxW=0;
+    for(j=0;j<lines.length;j++){ maxW=Math.max(maxW,lines[j].x1-lines[j].x0); if(j&&lines[j].p===lines[j-1].p) gaps.push(lines[j-1].y-lines[j].y); }
+    gaps.sort(function(a,b){ return a-b; });
+    var med=gaps.length?gaps[Math.floor(gaps.length/2)]:14, paras=[], cur='';
+    lines.forEach(function(l,n){
+      var br=(n===0);
+      if(n){
+        var pv=lines[n-1], gap=pv.p===l.p?pv.y-l.y:0;
+        if(gap>med*1.4) br=true;
+        if((pv.x1-pv.x0)<maxW*0.72 && /[.!?:”"')\]]$/.test(pv.s)) br=true;
+        if(/^\[\d+\]/.test(l.s)) br=true;
+      }
+      if(br){ if(cur) paras.push(cur); cur=l.s; } else cur=(cur.slice(-1)==='-'?cur.slice(0,-1):cur+' ')+l.s;
+    });
+    if(cur) paras.push(cur);
+    if(paras.length && norm(paras[0])===norm(title)) paras.shift();
+    return {paras:paras,hadAr:hadAr};
+  });
+}
+function hbActions(it){
+  var a=$('hbAct'); a.innerHTML='';
+  function L(t,u,cls){ var e=document.createElement('a'); e.className='btn '+cls; e.textContent=t; e.href=u; e.target='_blank'; e.rel='noopener'; a.appendChild(e); }
+  L('PDF’yi aç',it.s,''); if(it.w) L('Word','' +it.w,'alt');
+}
+function hbFail(tok,it){
+  if(tok!==hbTok) return;
+  $('hbBody').innerHTML='<div class="d-msg" style="margin:30px 8px">Hutbe metni uygulamada gösterilemedi. Aşağıdaki düğmeyle PDF’yi açabilirsiniz.<br><button class="btn" id="hbRetry" type="button">Tekrar dene</button></div>';
+  $('hbRetry').addEventListener('click',function(){ hbPaint(it); });
+}
+function hbPaint(it){
+  var tok=++hbTok, body=$('hbBody'); body.innerHTML='<p class="hint" style="text-align:center;margin:36px 0">Hutbe yükleniyor…</p>';
+  $('hbModeT').setAttribute('aria-pressed',String(hbMode==='text')); $('hbModeP').setAttribute('aria-pressed',String(hbMode!=='text'));
+  hbDoc(it).then(function(doc){
+    if(tok!==hbTok) return;
+    if(hbMode==='text'){
+      return hbExtract(doc,it.t).then(function(r){
+        if(tok!==hbTok) return;
+        var n=r.paras.join('').length;
+        if(n<200){ hbMode='pdf'; return hbPaint(it); }
+        var box=document.createElement('div'); box.className='hb-txt';
+        r.paras.forEach(function(t,i){
+          var p=document.createElement('p'); p.textContent=t;
+          if(/^\[\d+\]/.test(t)||/^Din Hizmetleri Genel Müdürlüğü$/.test(t)) p.className='fn'; box.appendChild(p);
+        });
+        body.innerHTML=''; body.appendChild(box);
+        if(r.hadAr){ var nt=document.createElement('p'); nt.className='hb-note'; nt.textContent='Arapça ayet ve hadis metinleri bu görünümde yer almaz; tam metin için “PDF görünümü”nü açın.'; body.appendChild(nt); }
+      });
+    }
+    body.innerHTML='';
+    var w=Math.max(300,body.clientWidth||360), dpr=Math.min(window.devicePixelRatio||1,2.5), chain=Promise.resolve(), n;
+    for(n=1;n<=doc.numPages;n++){ (function(num){
+      chain=chain.then(function(){
+        if(tok!==hbTok) return;
+        return doc.getPage(num).then(function(pg){
+          var v1=pg.getViewport({scale:1}), sc=w*dpr/v1.width, vp=pg.getViewport({scale:sc}), cv=document.createElement('canvas');
+          cv.width=Math.floor(vp.width); cv.height=Math.floor(vp.height); cv.className='hb-pg'; body.appendChild(cv);
+          return pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+        });
+      });
+    })(n); }
+    return chain;
+  }).catch(function(){ hbFail(tok,it); });
+}
+function hbShow(it){
+  hbCur=it; $('hbT').textContent=it.t; $('hbD').textContent=hbDate(it.d)+' · Diyanet İşleri Başkanlığı';
+  $('hbSeg').hidden=false; hbActions(it); $('hbScroll').scrollTop=0; hbPaint(it);
+  var old=$('hbList'); old.innerHTML=''; var n=0;
+  hbL.forEach(function(x){
+    if(x===it||x.s===it.s||n>=12) return; n++;
+    var b=document.createElement('button'); b.type='button'; b.className='hb-row'; b.innerHTML='<b></b><span></span>';
+    b.firstChild.textContent=x.t; b.lastChild.textContent=new Date(x.d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
+    b.addEventListener('click',function(){ hbShow(x); }); old.appendChild(b);
+  });
+  $('hbOld').hidden=!n;
+}
+function hbOpen(){
+  $('hb').hidden=false; $('hbSeg').hidden=true; $('hbOld').hidden=true; $('hbAct').innerHTML='';
+  $('hbT').textContent='Haftanın Hutbesi'; $('hbD').textContent=''; $('hbBody').innerHTML='<p class="hint" style="text-align:center;margin:36px 0">Güncel hutbe alınıyor…</p>';
+  var tok=++hbTok;
+  hbList().then(function(l){
+    if(tok!==hbTok) return; hbL=l;
+    var lim=new Date(); lim.setDate(lim.getDate()+2); lim=ymd(lim);
+    var cur=l[0]; for(var i=0;i<l.length;i++){ if(l[i].d<=lim){ cur=l[i]; break; } }
+    hbShow(cur);
+  }).catch(function(){
+    if(tok!==hbTok) return;
+    $('hbBody').innerHTML='<div class="d-msg" style="margin:30px 8px">Güncel hutbe alınamadı. İnternet bağlantınızı kontrol edin.<br><button class="btn" id="hbRetry2" type="button">Tekrar dene</button></div>';
+    $('hbRetry2').addEventListener('click',hbOpen);
+  });
+}
+function hbClose(){ $('hb').hidden=true; hbTok++; } CLOSERS.hb=hbClose;
+$('hHutbe').addEventListener('click',hbOpen);
+$('hbBack').addEventListener('click',hbClose);
+$('hbModeT').addEventListener('click',function(){ hbMode='text'; if(hbCur) hbPaint(hbCur); });
+$('hbModeP').addEventListener('click',function(){ hbMode='pdf'; if(hbCur) hbPaint(hbCur); });
 
 /* ---------- Sesli okuma ---------- */
 var AUDIO_BASE='https://www.karekodkuran.com/a/';

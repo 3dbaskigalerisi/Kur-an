@@ -489,6 +489,54 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .st-pick .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-del{flex:none;width:44px;height:44px;margin-right:-10px;color:var(--muted);font-size:20px}
 .st-sub{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+
+/* Kazalar / Hatim / Ajanda */
+.kz-card{background:#1b1b1d;border-radius:22px;padding:4px 14px;margin-top:12px}
+.kz-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #2a2a2d}
+.kz-row:last-child{border-bottom:0}
+.kz-ic{flex:none;width:40px;height:40px;border-radius:12px;background:#2a2a2d;display:grid;place-items:center;color:#fff}
+.kz-ic svg{width:22px;height:22px}
+.kz-nm{flex:1;min-width:0}
+.kz-nm b{display:block;font-size:19px;font-weight:500}
+.kz-nm span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.kz-n{flex:none;min-width:44px;min-height:44px;font-size:24px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.kz-st{flex:none;display:flex;background:#2a2a2d;border-radius:14px;overflow:hidden}
+.kz-st button{width:52px;height:46px;font-size:26px;line-height:1}
+.kz-st button+button{border-left:1px solid #3a3a3e}
+.kz-st button:active{background:#3a3a3e}
+.kz-note{margin:10px 8px 0;color:var(--muted);font-size:14px;line-height:1.45}
+.kz-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;margin-top:22px}
+.kz-sw span{font-size:17px}
+.kz-tog{flex:none;width:52px;height:32px;border-radius:16px;background:#3a3a3e;position:relative;transition:background .15s}
+.kz-tog i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.kz-tog[aria-checked="true"]{background:#2aa8e0}
+.kz-tog[aria-checked="true"] i{transform:translateX(20px)}
+.ht-card{background:#1b1b1d;border-radius:22px;padding:16px;margin-top:12px}
+.ht-top{display:flex;justify-content:space-between;align-items:baseline;font-size:20px}
+.ht-top span{color:var(--accent);font-weight:600}
+.ht-bar{height:10px;border-radius:6px;background:#2a2a2d;margin:12px 0 8px;overflow:hidden}
+.ht-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .2s}
+.ht-sub{color:var(--muted);font-size:14px}
+.ht-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ht-c{min-height:52px;border-radius:14px;background:#1b1b1d;border:1px solid var(--line);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.ht-c[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ht-done{width:100%;margin-top:14px}
+.ht-mark{display:flex;flex-direction:column;gap:12px;align-items:stretch;font-size:17px}
+.ht-reset{display:block;margin:18px auto 0;min-height:44px;padding:0 14px;color:var(--muted);font-size:15px}
+.aj-add{background:#1b1b1d;border-radius:22px;padding:12px;margin-top:12px;display:grid;gap:10px}
+.aj-add input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;-webkit-appearance:none;appearance:none}
+.aj-add input:focus{border-color:var(--accent);outline:none}
+.aj-add2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.aj-it{display:flex;align-items:center;gap:12px;background:#1b1b1d;border-radius:18px;padding:6px 6px 6px 8px;margin-top:10px}
+.aj-ck{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.aj-ck i{width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;font-style:normal;font-size:16px;line-height:1;color:var(--accent-ink)}
+.aj-ck[aria-pressed="true"] i{background:var(--accent);border-color:var(--accent)}
+.aj-tx{flex:1;min-width:0;font-size:17px;word-break:break-word}
+.aj-tx small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.aj-tx small.late{color:#ff6a5e}
+.aj-it.done .aj-tx{opacity:.5;text-decoration:line-through}
+.aj-del{flex:none;width:44px;height:44px;font-size:24px;color:var(--muted)}
+.aj-empty{margin:26px 8px;color:var(--muted);text-align:center}
 </style>
 </head>
 <body>
@@ -519,7 +567,7 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
         <b>Kıble Pusulası</b>
       </button>
       <button class="tile" id="hSet" type="button" aria-label="Bildirim ayarlarını aç">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.400 0"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <b>Ayarlar</b>
       </button>
       <button class="tile" id="hImsak" type="button" aria-label="İmsakiye’yi aç">
@@ -541,6 +589,26 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
       <button class="tile" id="hHutbe" type="button" aria-label="Haftanın Hutbesi’ni aç">
         <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M10 5h15l6 6v24H10z"/><path d="M25 5v6h6M15 18h11M15 24h11M15 30h7"/></svg>
         <b>Haftanın Hutbesi</b>
+      </button>
+      <button class="tile" id="hKaza" type="button" aria-label="Kazalar’ı aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="4" width="22" height="32" rx="3"/><path d="M9 11h22M9 29h22"/><circle cx="15" cy="17" r="1.5"/><circle cx="20" cy="17" r="1.5"/><circle cx="25" cy="17" r="1.5"/><circle cx="15" cy="23" r="1.5"/><circle cx="20" cy="23" r="1.5"/></svg>
+        <b>Kazalar</b>
+      </button>
+      <button class="tile" id="hHatim" type="button" aria-label="Hatim takibini aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="28" height="28" rx="6"/><path d="m13 20 5 5 9-10"/></svg>
+        <b>Hatim</b>
+      </button>
+      <button class="tile" id="hAjanda" type="button" aria-label="Ajanda’yı aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="11" y="5" width="22" height="30" rx="3"/><path d="M5 12h8M5 20h8M5 28h8M18 14h10M18 21h10"/></svg>
+        <b>Ajanda</b>
+      </button>
+      <button class="tile" id="hCami" type="button" aria-label="Yakın camileri haritada aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 35h30M9 35V25c0-6 5-10 11-10s11 4 11 10v10"/><path d="M20 15V9"/><path d="M22.500 6.500a3 3 0 1 1-3-3"/></svg>
+        <b>Yakın Camiler</b>
+      </button>
+      <button class="tile wide" id="hLive" type="button" aria-label="Kâbe canlı yayınını aç">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#dcb56c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="11" width="30" height="21" rx="4"/><path d="M14 5l6 6 6-6"/><rect x="15" y="17" width="10" height="9" rx="1"/></svg>
+        <b>Canlı – Kâbe</b>
       </button>
     </div>
     <div id="hFeeds"></div>
@@ -731,7 +799,47 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 
 <div class="menu" id="menu" hidden>
   <div class="scrim" data-close></div>
-  <section class="panel" role="dialog" aria-modal="true" aria-label="Menü">
+  <section class="ov" id="kz" hidden role="dialog" aria-modal="true" aria-label="Kazalar">
+  <div class="ov-top"><button class="sv-ico" id="kzBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Kazalar</div><span style="width:48px"></span></div>
+  <div class="ov-body"><div class="ov-in">
+    <div class="kz-card" id="kzList"></div>
+    <p class="kz-note">Toplu kaza girişi için rakamların üzerine dokunun.<br>(*) Son kayıt tarihi</p>
+    <div class="kz-card" id="kzOruc"></div>
+    <div class="kz-card kz-sw"><span>Kaza sayısını simgede göster</span><button class="kz-tog" id="kzTog" type="button" role="switch" aria-checked="false" aria-label="Kaza sayısını simgede göster"><i></i></button></div>
+    <p class="kz-note" id="kzBadgeNote" hidden>Bu cihaz ya da tarayıcı simge sayısını desteklemiyor. iPhone’da uygulamayı ana ekrana ekleyip bildirim iznini açmanız gerekir.</p>
+  </div></div>
+</section>
+
+<section class="ov" id="ht" hidden role="dialog" aria-modal="true" aria-label="Hatim takibi">
+  <div class="ov-top"><button class="sv-ico" id="htBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Hatim Takibi</div><span style="width:48px"></span></div>
+  <div class="ov-body"><div class="ov-in">
+    <div class="ht-card">
+      <div class="ht-top"><b id="htCount">1. hatim</b><span id="htPct">%0</span></div>
+      <div class="ht-bar"><i id="htFill"></i></div>
+      <div class="ht-sub" id="htSub">0 / 30 cüz</div>
+    </div>
+    <h3 class="zt-h">Cüzler (okuduğuna dokun)</h3>
+    <div class="ht-grid" id="htGrid"></div>
+    <button class="btn ht-done" id="htDone" type="button" hidden>Hatmi tamamla</button>
+    <h3 class="zt-h">Kaldığım yer</h3>
+    <div class="ht-card ht-mark"><div id="htMark">—</div><button class="btn" id="htRead" type="button">Kaldığım yerden oku</button></div>
+    <button class="ht-reset" id="htReset" type="button">İşaretleri sıfırla</button>
+  </div></div>
+</section>
+
+<section class="ov" id="aj" hidden role="dialog" aria-modal="true" aria-label="Ajanda">
+  <div class="ov-top"><button class="sv-ico" id="ajBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Ajanda</div><span style="width:48px"></span></div>
+  <div class="ov-body"><div class="ov-in">
+    <div class="aj-add">
+      <input id="ajText" type="text" placeholder="Yeni not veya görev" autocomplete="off" maxlength="200">
+      <div class="aj-add2"><input id="ajDate" type="date" aria-label="Tarih"><button class="btn" id="ajAdd" type="button">Ekle</button></div>
+    </div>
+    <div id="ajList"></div>
+    <button class="ht-reset" id="ajClear" type="button" hidden>Tamamlananları temizle</button>
+  </div></div>
+</section>
+
+<section class="panel" role="dialog" aria-modal="true" aria-label="Menü">
     <div class="panel-head">
       <h2>Kur’ân-ı Kerîm</h2>
       <button class="icon" data-close aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -1430,8 +1538,12 @@ function fromDiyanet(today,ilce){
     return {d:today,t:t,date:pick(row,['MiladiTarihUzun']),hijri:pick(row,['HicriTarihUzun']),src:'Diyanet İşleri Başkanlığı'};
   });
 }
-function fromAladhan(today){
-  var n=new Date(), url='https://api.aladhan.com/v1/timings/'+pad2(n.getDate())+'-'+pad2(n.getMonth()+1)+'-'+n.getFullYear()+'?latitude='+here.lat+'&longitude='+here.lon+'&method=13';
+/* Hesaplama yöntemleri: [kod, ad, Aladhan yöntem no] */
+var METHODS=[['diyanet','Diyanet Takvimi',13],['isna','Kuzey Amerika (ISNA)',2],['mwl','Müslim World Lig',3],['misir','Mısır',5],['karaci','Karaçi İslami İlimler Üniversitesi',1],['ummul','Ummül Kurra',4],['tahran','Tahran Üniversitesi',7],['caferi','ITNA Ashari, Caferi',0],['uoif','UOIF Fransa İslam Organizasyon Birliği',12],['misirbis','Mısır (BIS)',5],['temkinli','Temkinli Takvim',13],['jakim','JAKIM (Malezya İslam Birliği)',17],['kemenag','SIHAT/KEMENAG (Endonezya Diyanet)',20],['muis','MUIS (Singapur Müslüman Birliği)',11],['uae','Sabit Yatsı (UAE)',8],['rusya','Rusya',14]];
+function curMethod(){ var c=read('kuran:method')||'diyanet'; for(var i=0;i<METHODS.length;i++) if(METHODS[i][0]===c) return METHODS[i]; return METHODS[0]; }
+function fromAladhan(today,mth){
+  mth=mth||curMethod();
+  var n=new Date(), url='https://api.aladhan.com/v1/timings/'+pad2(n.getDate())+'-'+pad2(n.getMonth()+1)+'-'+n.getFullYear()+'?latitude='+here.lat+'&longitude='+here.lon+'&method='+mth[2];
   return fetchJSON(url).then(function(j){
     var tm=j.data.timings, h=j.data.date.hijri, t={}, ok=true;
     [['imsak','Fajr'],['gunes','Sunrise'],['ogle','Dhuhr'],['ikindi','Asr'],['aksam','Maghrib'],['yatsi','Isha']].forEach(function(p){
@@ -1439,15 +1551,15 @@ function fromAladhan(today){
     });
     if(!ok) throw 0;
     var hij=''; try{ hij=(+h.day)+' '+HM[+h.month.number-1]+' '+h.year; }catch(e){}
-    return {d:today,t:t,date:n.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),hijri:hij,src:'Diyanet yöntemiyle hesaplama'};
+    return {d:today,t:t,date:n.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),hijri:hij,src:mth[1]+' yöntemiyle hesaplama'};
   });
 }
 var vkReq=0;
 function loadTimes(cb){
-  var today=ymd(new Date()), key=locKey(), my=++vkReq;
+  var today=ymd(new Date()), key=locKey()+'|'+curMethod()[0], my=++vkReq;
   var cached=getJSON('kuran:vakit');
   if(cached && cached.d===today && cached.k===key && cached.t){ vk=cached; paintHome(); if(cb) cb(true); return; }
-  var p=diyIlce(here).then(function(id){ return fromDiyanet(today,id); }).catch(function(){ return fromAladhan(today); });
+  var p=(curMethod()[0]==='diyanet') ? diyIlce(here).then(function(id){ return fromDiyanet(today,id); }).catch(function(){ return fromAladhan(today); }) : fromAladhan(today);
   p.then(function(o){ if(my!==vkReq) return; o.k=key; vk=o; save('kuran:vakit',JSON.stringify(o)); paintHome(); if(cb) cb(true); })
    .catch(function(){
      if(my!==vkReq) return;
@@ -1602,8 +1714,19 @@ function renderSettings(){
   var top=$('stTop'), list=$('stList'), perm=('Notification' in window)?Notification.permission:'yok';
   top.innerHTML='';
   var r=mk('button','st-row','<i>📍</i><span class="t">Şehirler</span><span class="v"></span><span class="st-chev">›</span>'); r.type='button'; r.querySelector('.v').textContent=here.city||''; r.addEventListener('click',openCity); top.appendChild(r);
-  var m=mk('div','st-row','<i>🧮</i><span class="t">Hesaplama Yöntemi<span class="st-sub"></span></span><span class="v">Diyanet Takvimi</span>');
-  m.querySelector('.st-sub').textContent=(vk&&vk.src)?'Kaynak: '+vk.src:''; top.appendChild(m);
+  var cm=curMethod();
+  var m=mk('div','st-row','<i>🧮</i><span class="t">Hesaplama Yöntemi<span class="st-sub"></span></span><span class="v"></span><span class="st-chev">›</span>');
+  m.style.position='relative'; m.querySelector('.v').textContent=cm[1];
+  m.querySelector('.st-sub').textContent=(vk&&vk.src)?'Kaynak: '+vk.src:'';
+  var sel=document.createElement('select'); sel.setAttribute('aria-label','Hesaplama yöntemi');
+  sel.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;background:none;cursor:pointer';
+  METHODS.forEach(function(x){ var o=document.createElement('option'); o.value=x[0]; o.textContent=x[1]; if(x[0]===cm[0]) o.selected=true; sel.appendChild(o); });
+  sel.addEventListener('change',function(){
+    save('kuran:method',sel.value); save('kuran:vakit',''); vk=null; stMsg='';
+    m.querySelector('.v').textContent='Güncelleniyor…';
+    loadTimes(function(ok){ stMsg= ok&&vk ? '✓ '+curMethod()[1]+' ile vakitler güncellendi.' : 'Vakitler alınamadı. İnternet bağlantınızı kontrol edin.'; setTimeout(nSchedule,300); if(!$('st').hidden) renderSettings(); });
+  });
+  m.appendChild(sel); top.appendChild(m);
   var u=mk('button','st-row','<i>🔄</i><span class="t">Vakitleri Güncelle</span>'); u.type='button';
   u.addEventListener('click',function(){
     u.querySelector('.t').textContent='Güncelleniyor…';
@@ -1866,7 +1989,7 @@ var CLOSERS={};
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();
   if(e.key==='Escape'){
-    var o=['zkMd','zkc','zk','zt','hb','im','lib'];
+    var o=['zkMd','zkc','zk','zt','hb','im','lib','kz','ht','aj'];
     for(var i=0;i<o.length;i++){ if(!$(o[i]).hidden){ CLOSERS[o[i]](); return; } }
   } else if(!$('zkc').hidden && $('zkMd').hidden && (e.key===' '||e.key==='ArrowUp') && tag!=='input' && tag!=='button'){
     e.preventDefault(); zkTap();
@@ -2516,6 +2639,131 @@ function noDouble(el){
 }
 noDouble(stage); noDouble(document.querySelector('.bottom')); noDouble(document.querySelector('.top'));
 $('retry').addEventListener('click',function(){ render(state.g); });
+
+
+/* ---------- Kazalar, Hatim, Ajanda, Yakın Camiler, Canlı ---------- */
+var LIVE_URL='https://www.youtube.com/results?search_query=Makkah+live+Kaaba&sp=EgJAAQ%253D%253D';
+function openExt(u){ var a=document.createElement('a'); a.href=u; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+$('hLive').addEventListener('click',function(){ openExt(LIVE_URL); });
+
+/* Yakın camiler: konumu al, haritada aç */
+var camiBusy=false;
+$('hCami').addEventListener('click',function(){
+  if(camiBusy) return;
+  var lab=$('hCami').querySelector('b'), old=lab.textContent;
+  function done(lat,lon){
+    camiBusy=false; lab.textContent=old;
+    var u=(lat==null)
+      ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('yakınımdaki camiler')
+      : 'https://www.google.com/maps/search/cami/@'+lat.toFixed(5)+','+lon.toFixed(5)+',15z';
+    location.href=u;
+  }
+  if(!navigator.geolocation){ done(null); return; }
+  camiBusy=true; lab.textContent='Konum alınıyor…';
+  navigator.geolocation.getCurrentPosition(function(p){ done(p.coords.latitude,p.coords.longitude); },
+    function(){ done(null); },{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+});
+
+/* Kazalar */
+var KZ=[['sabah','Sabah'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı'],['vitir','Vitir']];
+var KZ_O=['oruc','Oruç'];
+var kz=getJSON('kuran:kaza')||{}; kz.n=kz.n||{}; kz.t=kz.t||{}; kz.badge=!!kz.badge;
+var KZ_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>';
+var KZ_MOON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>';
+var KZ_FORK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>';
+function kzTotal(){ var t=0; KZ.concat([KZ_O]).forEach(function(r){ t+=kz.n[r[0]]||0; }); return t; }
+function kzFmt(ts){ if(!ts) return 'Kayıt yok'; var d=new Date(ts); function z(n){return (n<10?'0':'')+n;} return z(d.getDate())+' '+MAB[d.getMonth()]+' '+z(d.getHours())+':'+z(d.getMinutes())+'*'; }
+function kzBadge(){ try{ if(kz.badge && navigator.setAppBadge){ var t=kzTotal(); if(t>0) navigator.setAppBadge(t); else if(navigator.clearAppBadge) navigator.clearAppBadge(); } else if(navigator.clearAppBadge){ navigator.clearAppBadge(); } }catch(e){} }
+function kzSave(){ save('kuran:kaza',JSON.stringify(kz)); kzBadge(); }
+function kzSet(id,v){ v=Math.max(0,Math.min(999999,Math.round(Number(v)||0))); if(v===(kz.n[id]||0)) return; kz.n[id]=v; kz.t[id]=Date.now(); kzSave(); kzPaint(); }
+function kzRow(r,ic){
+  var d=document.createElement('div'); d.className='kz-row';
+  d.innerHTML='<span class="kz-ic">'+ic+'</span><div class="kz-nm"><b></b><span></span></div><button class="kz-n" type="button"></button><div class="kz-st"><button type="button" aria-label="Azalt">−</button><button type="button" aria-label="Arttır">+</button></div>';
+  d.querySelector('b').textContent=r[1]; d.querySelector('.kz-nm span').textContent=kzFmt(kz.t[r[0]]);
+  var n=d.querySelector('.kz-n'); n.textContent=kz.n[r[0]]||0; n.setAttribute('aria-label',r[1]+' kaza sayısı, toplu giriş');
+  n.addEventListener('click',function(){ var v=prompt(r[1]+' için kaza sayısı',String(kz.n[r[0]]||0)); if(v!==null) kzSet(r[0],String(v).replace(/[^0-9]/g,'')); });
+  var b=d.querySelectorAll('.kz-st button');
+  b[0].addEventListener('click',function(){ kzSet(r[0],(kz.n[r[0]]||0)-1); });
+  b[1].addEventListener('click',function(){ kzSet(r[0],(kz.n[r[0]]||0)+1); });
+  return d;
+}
+function kzPaint(){
+  var L=$('kzList'), O=$('kzOruc'); L.innerHTML=''; O.innerHTML='';
+  KZ.forEach(function(r,i){ L.appendChild(kzRow(r,(i===4||i===5)?KZ_MOON:KZ_SUN)); });
+  O.appendChild(kzRow(KZ_O,KZ_FORK));
+  $('kzTog').setAttribute('aria-checked',kz.badge?'true':'false');
+}
+function kzOpen(){ kzPaint(); $('kzBadgeNote').hidden=true; $('kz').hidden=false; }
+function kzClose(){ $('kz').hidden=true; } CLOSERS.kz=kzClose;
+$('hKaza').addEventListener('click',kzOpen); $('kzBack').addEventListener('click',kzClose);
+$('kzTog').addEventListener('click',function(){
+  kz.badge=!kz.badge; kzSave(); $('kzTog').setAttribute('aria-checked',kz.badge?'true':'false');
+  $('kzBadgeNote').hidden=!(kz.badge && !navigator.setAppBadge);
+  if(kz.badge && navigator.setAppBadge && window.Notification && Notification.permission==='default'){ try{ Notification.requestPermission().then(kzBadge); }catch(e){} }
+});
+kzBadge();
+
+/* Hatim takibi */
+var ht=getJSON('kuran:hatim')||{}; ht.d=Array.isArray(ht.d)?ht.d:[]; ht.n=ht.n|0;
+function htSave(){ save('kuran:hatim',JSON.stringify(ht)); }
+function htPaint(){
+  var g=$('htGrid'); g.innerHTML='';
+  for(var c=1;c<=30;c++){ (function(c){
+    var b=document.createElement('button'); b.type='button'; b.className='ht-c'; b.textContent=c;
+    var on=ht.d.indexOf(c)>=0; b.setAttribute('aria-pressed',on?'true':'false'); b.setAttribute('aria-label',c+'. cüz'+(on?', okundu':''));
+    b.addEventListener('click',function(){ var i=ht.d.indexOf(c); if(i>=0) ht.d.splice(i,1); else ht.d.push(c); htSave(); htPaint(); });
+    g.appendChild(b);
+  })(c); }
+  var k=ht.d.length, p=Math.round(k/30*100);
+  $('htCount').textContent=(ht.n+1)+'. hatim'; $('htPct').textContent='%'+p; $('htFill').style.width=p+'%';
+  $('htSub').textContent=k+' / 30 cüz'+(ht.n?' · Tamamlanan hatim: '+ht.n:'');
+  $('htDone').hidden=k<30;
+  var pg=parseInt(read('kuran:g'),10); if(isNaN(pg)) pg=state.g;
+  $('htMark').textContent=label(pg)+' · '+pg+'. sayfa · '+cuzOf(pg)+'. cüz';
+}
+function htOpen(){ htPaint(); $('ht').hidden=false; }
+function htClose(){ $('ht').hidden=true; } CLOSERS.ht=htClose;
+$('hHatim').addEventListener('click',htOpen); $('htBack').addEventListener('click',htClose);
+$('htRead').addEventListener('click',function(){ htClose(); hideHome(); relayout(true); });
+$('htDone').addEventListener('click',function(){ ht.n++; ht.d=[]; htSave(); htPaint(); });
+$('htReset').addEventListener('click',function(){ if(confirm('Bu hatimdeki cüz işaretleri sıfırlansın mı?')){ ht.d=[]; htSave(); htPaint(); } });
+
+/* Ajanda */
+var aj=getJSON('kuran:ajanda')||[]; if(!Array.isArray(aj)) aj=[];
+function ajSave(){ save('kuran:ajanda',JSON.stringify(aj)); }
+function ajToday(){ var n=new Date(),z=function(v){return (v<10?'0':'')+v;}; return n.getFullYear()+'-'+z(n.getMonth()+1)+'-'+z(n.getDate()); }
+function ajPaint(){
+  var L=$('ajList'); L.innerHTML='';
+  var items=aj.slice().sort(function(a,b){
+    if(a.x!==b.x) return a.x?1:-1;
+    if(a.d&&b.d) return a.d<b.d?-1:(a.d>b.d?1:0);
+    if(a.d) return -1; if(b.d) return 1; return a.id-b.id;
+  });
+  if(!items.length){ var e=document.createElement('p'); e.className='aj-empty'; e.textContent='Henüz kayıt yok. Yukarıdan not ya da görev ekleyin.'; L.appendChild(e); }
+  var td=ajToday();
+  items.forEach(function(it){
+    var r=document.createElement('div'); r.className='aj-it'+(it.x?' done':'');
+    r.innerHTML='<button class="aj-ck" type="button"><i></i></button><div class="aj-tx"><span></span></div><button class="aj-del" type="button" aria-label="Sil">×</button>';
+    r.querySelector('.aj-tx span').textContent=it.t;
+    if(it.d){ var sm=document.createElement('small'); sm.textContent=new Date(it.d+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric',weekday:'long'}); if(!it.x && it.d<td) sm.className='late'; r.querySelector('.aj-tx').appendChild(sm); }
+    var ck=r.querySelector('.aj-ck'); ck.setAttribute('aria-pressed',it.x?'true':'false'); ck.setAttribute('aria-label',it.x?'Tamamlandı, geri al':'Tamamlandı olarak işaretle'); ck.firstChild.textContent=it.x?'✓':'';
+    ck.addEventListener('click',function(){ it.x=!it.x; ajSave(); ajPaint(); });
+    r.querySelector('.aj-del').addEventListener('click',function(){ aj=aj.filter(function(v){return v!==it;}); ajSave(); ajPaint(); });
+    L.appendChild(r);
+  });
+  $('ajClear').hidden=!aj.some(function(v){return v.x;});
+}
+function ajAdd(){
+  var t=$('ajText').value.trim(); if(!t){ $('ajText').focus(); return; }
+  aj.push({id:Date.now(),t:t,d:$('ajDate').value||'',x:false}); ajSave();
+  $('ajText').value=''; $('ajDate').value=''; ajPaint();
+}
+function ajOpen(){ ajPaint(); $('aj').hidden=false; }
+function ajClose(){ $('aj').hidden=true; } CLOSERS.aj=ajClose;
+$('hAjanda').addEventListener('click',ajOpen); $('ajBack').addEventListener('click',ajClose);
+$('ajAdd').addEventListener('click',ajAdd);
+$('ajText').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); ajAdd(); } });
+$('ajClear').addEventListener('click',function(){ aj=aj.filter(function(v){return !v.x;}); ajSave(); ajPaint(); });
 
 /* ---------- Başlangıç ---------- */
 var d=read('kuran:dir'); setDir(d==='normal'?'normal':'mushaf');

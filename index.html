@@ -111,6 +111,31 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 .h-book span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
 .nav-home{flex:none}
 
+
+/* Günlük içerik */
+.h-stories{display:flex;gap:14px;overflow-x:auto;padding:18px 2px 4px;scrollbar-width:none}
+.h-stories::-webkit-scrollbar{display:none}
+.story{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;color:var(--text)}
+.story .ring{width:72px;height:72px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#ff3d00,#ffc400,#ff3d00);display:block}
+.story .ring svg{width:100%;height:100%;border-radius:50%;display:block}
+.story[aria-selected="true"] .ring{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+.story[aria-selected="true"] span{color:var(--accent);font-weight:600}
+.h-feed{margin-top:16px;background:#1b1b1d;border-radius:24px;padding:16px}
+.f-head{display:flex;gap:12px;align-items:center}
+.f-ico{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:#2aa8e0}
+.f-ico svg{width:26px;height:26px}
+.f-title{font-size:20px;font-weight:600}
+.f-sub{color:var(--muted);font-size:15px}
+.f-text{margin:14px 0 0;font-size:18px;line-height:1.45;min-height:3em}
+.f-ar{margin:12px 0 0;font:26px/1.9 "Geeza Pro","Traditional Arabic","Noto Naskh Arabic",serif;direction:rtl;text-align:right;color:var(--accent)}
+.f-ar[hidden]{display:none}
+.f-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.f-btn{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:18px;min-height:44px;padding:0 4px}
+.f-btn[aria-pressed="true"]{color:var(--accent)}
+.f-btn[hidden]{display:none}
+.f-btn svg{width:22px;height:22px}
+.h-book{margin-top:16px}
+
 /* Sesli okuma */
 .play{grid-column:2;grid-row:2;justify-self:center;margin-top:5px;height:26px;padding:0 12px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
 .play svg{width:14px;height:14px;flex:none}
@@ -184,6 +209,24 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
       <div class="h-times" id="hTimes"></div>
       <p class="h-msg" id="hMsg" hidden></p>
     </div>
+    <div class="h-stories" id="hStories" role="tablist" aria-label="Günlük içerik">
+      <button class="story" role="tab" data-tab="ayet" aria-selected="true" type="button"><span class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="sg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e9dcc3"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#sg1)"/><g fill="none" stroke="#7a5a2b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M36 25c-5-3-12-4-20-3v27c8-1 15 0 20 3 5-3 12-4 20-3V22c-8-1-15 0-20 3z" fill="#fff"/><path d="M36 25v27"/></g></svg></span><span>Ayet</span></button>
+      <button class="story" role="tab" data-tab="hadis" aria-selected="false" type="button"><span class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="sg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12383f"/><stop offset="1" stop-color="#0b1f26"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#sg2)"/><path d="M43 23a14 14 0 1 0 0 26 11 11 0 1 1 0-26z" fill="#dcb56c"/><path d="m49 28 1.8 3.8 4.2.6-3 3 .7 4.2-3.7-2-3.7 2 .7-4.2-3-3 4.2-.6z" fill="#dcb56c"/></svg></span><span>Hadis</span></button>
+      <button class="story" role="tab" data-tab="soz" aria-selected="false" type="button"><span class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="sg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8a65d"/><stop offset="1" stop-color="#a64b2a"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#sg3)"/><path d="M22 44c0-8 3-14 10-17l1.6 3c-4 2-5.600 5-5.800 8H33v10H22zm18 0c0-8 3-14 10-17l1.600 3c-4 2-5.600 5-5.800 8H51v10H40z" fill="#fff6e6"/></svg></span><span>Özlü Sözler</span></button>
+      <button class="story" role="tab" data-tab="dua" aria-selected="false" type="button"><span class="ring"><svg viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="sg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c8fd1"/><stop offset="1" stop-color="#073a63"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#sg4)"/><g fill="#ffb347"><path d="M36 50c-9-1-15-7-16-17 3 1 6 3 8 6 0-8 3-14 8-18 5 4 8 10 8 18 2-3 5-5 8-6-1 10-7 16-16 17z"/></g><circle cx="36" cy="30" r="9" fill="#ffe3a3" opacity=".5"/></svg></span><span>Dua</span></button>
+    </div>
+    <article class="h-feed" id="hFeed" aria-live="polite">
+      <div class="f-head">
+        <div class="f-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 7c-2-1.500-5-2-9-1.600v12c4-.4 7 .1 9 1.600 2-1.500 5-2 9-1.600v-12C17 5 14 5.500 12 7z"/><path d="M12 7v12"/></svg></div>
+        <div><div class="f-title" id="fTitle">Vaktin Ayeti</div><div class="f-sub" id="fSub">&nbsp;</div></div>
+      </div>
+      <p class="f-text" id="fText">Yükleniyor…</p>
+      <p class="f-ar" id="fAr" lang="ar" hidden></p>
+      <div class="f-foot">
+        <button class="f-btn" id="fArBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.500 3v2M6 5c0 4 3 7 6 8M12 5c0 4-3 7-7 9"/><path d="m13 20 4.500-10L22 20M14.800 16.500h5.400"/></svg><span>Arapça</span></button>
+        <button class="f-btn" id="fShare" type="button" aria-label="Paylaş"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg></button>
+      </div>
+    </article>
     <button class="h-book" id="hBook" type="button" aria-label="Kur’ân-ı Kerîm’i aç">
       <svg viewBox="0 0 64 64" fill="none" stroke="#dcb56c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
         <path d="M32 14c-6-4-14-5-24-4v38c10-1 18 0 24 4 6-4 14-5 24-4V10c-10-1-18 0-24 4z" fill="#0d1a22"/>
@@ -500,6 +543,72 @@ q.addEventListener('keydown',function(e){
 });
 document.addEventListener('click',function(e){ if(!results.hidden && !e.target.closest('.search')) closeResults(); });
 
+
+/* ---------- Günlük içerik: ayet / hadis / özlü söz / dua ---------- */
+var feed={tab:'ayet',ar:read('kuran:ar')==='1',vk:0,key:null,req:0,cur:null};
+var TABS={ayet:'Vaktin Ayeti',hadis:'Günün Hadisi',soz:'Günün Özlü Sözü',dua:'Günün Duası'};
+function dayNum(){ var n=new Date(); return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5); }
+function feedKey(){ return feed.tab+':'+dayNum()+':'+(feed.tab==='ayet'?feed.vk:0); }
+function rand(seed){ var t=(seed*2654435761+0x6D2B79F5)>>>0; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }
+function getJSON(k){ try{ return JSON.parse(read(k)||'null'); }catch(e){ return null; } }
+function fetchJSON(url){ return fetch(url).then(function(r){ if(!r.ok) throw 0; return r.json(); }); }
+
+/* Ayet: her vakit için gün + vakit numarasından belirlenen bir ayet (1-6236), alquran.cloud'dan çekilir */
+function getAyet(){
+  var n=1+Math.floor(rand(dayNum()*7+feed.vk*131+17)*6236), ck='kuran:ayet:'+n, c=getJSON(ck);
+  if(c) return Promise.resolve(c);
+  return fetchJSON('https://api.alquran.cloud/v1/ayah/'+n+'/editions/quran-uthmani,tr.diyanet').then(function(j){
+    var ar=null,tr=null;
+    j.data.forEach(function(e){ if(e.edition.identifier==='tr.diyanet') tr=e; else ar=e; });
+    if(!ar||!tr) throw 0;
+    var sure=ar.surah.number, no=ar.numberInSurah, at=ar.text;
+    if(no===1 && sure!==1 && sure!==9){ at=at.split(' ').slice(4).join(' '); }   /* kaynaktaki başa eklenen besmeleyi at */
+    var o={t:tr.text,ar:at,k:S[sure-1].name+' Sûresi, '+no+'. âyet'};
+    save(ck,JSON.stringify(o)); save('kuran:ayet:son',JSON.stringify(o));
+    return o;
+  });
+}
+/* Hadis, söz, dua: icerik.json dosyasından günlük sırayla seçilir. Dosyaya yeni kayıt eklemek yeterli. */
+function getList(tab){
+  var d=dayNum();
+  return fetchJSON('icerik.json?d='+d).then(function(j){ save('kuran:icerik',JSON.stringify(j)); return j; })
+    .catch(function(){ var c=getJSON('kuran:icerik'); if(!c) throw 0; return c; })
+    .then(function(j){ var l=j[tab]; if(!l||!l.length) throw 0; return l[d%l.length]; });
+}
+function paintFeed(o,err){
+  feed.cur=o;
+  $('fTitle').textContent=TABS[feed.tab];
+  $('fSub').innerHTML=o&&o.k?'':'&nbsp;'; if(o&&o.k) $('fSub').textContent=o.k;
+  $('fText').textContent=o?o.t:(err||'');
+  var ar=$('fAr'), has=!!(o&&o.ar);
+  ar.textContent=has?o.ar:''; ar.hidden=!(has&&feed.ar);
+  $('fArBtn').hidden=!has; $('fShare').hidden=!o;
+  $('fArBtn').setAttribute('aria-pressed',String(feed.ar));
+}
+function showFeed(){
+  var my=++feed.req; feed.key=feedKey();
+  $('fTitle').textContent=TABS[feed.tab];
+  if(!feed.cur||feed.cur.tab!==feed.tab){ $('fSub').innerHTML='&nbsp;'; $('fText').textContent='Yükleniyor…'; $('fAr').hidden=true; }
+  var p=feed.tab==='ayet'?getAyet().catch(function(){ var c=getJSON('kuran:ayet:son'); if(!c) throw 0; return c; }):getList(feed.tab);
+  p.then(function(o){ if(my!==feed.req) return; o.tab=feed.tab; paintFeed(o); })
+   .catch(function(){ if(my!==feed.req) return; feed.cur=null; feed.key=null; paintFeed(null,'İçerik alınamadı. İnternet bağlantınızı kontrol edin.'); });
+}
+Array.prototype.forEach.call($('hStories').children,function(b){
+  b.addEventListener('click',function(){
+    feed.tab=b.dataset.tab; feed.cur=null;
+    Array.prototype.forEach.call($('hStories').children,function(x){ x.setAttribute('aria-selected',String(x===b)); });
+    showFeed();
+  });
+});
+$('fArBtn').addEventListener('click',function(){ feed.ar=!feed.ar; save('kuran:ar',feed.ar?1:0); $('fArBtn').setAttribute('aria-pressed',String(feed.ar)); $('fAr').hidden=!(feed.ar&&feed.cur&&feed.cur.ar); });
+$('fShare').addEventListener('click',function(){
+  var o=feed.cur; if(!o) return;
+  var txt=TABS[feed.tab]+' ('+o.k+')\n\n'+o.t+(feed.ar&&o.ar?'\n\n'+o.ar:'');
+  if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ var l=$('fShare'); l.style.color='var(--accent)'; setTimeout(function(){ l.style.color=''; },900); }); }
+});
+setTimeout(function(){ if(feed.key===null) showFeed(); },2500);   /* vakitler gelmezse de içerik görünsün */
+
 /* ---------- Ana ekran: vakitler ---------- */
 var ILCE=9146;   /* Adana (Diyanet) */
 var home=$('home'), vk=null, vkTimer=null;
@@ -552,6 +661,7 @@ function tickHome(){
   for(i=0;i<mins.length;i++){ if(cur>=mins[i]) idx=i; }
   var curIdx=idx<0?5:idx, endMin=(curIdx===5? mins[0]+(idx<0?0:1440) : mins[curIdx+1]);
   var left=Math.max(0,Math.round((endMin-cur)*60)), h=Math.floor(left/3600), m=Math.floor(left%3600/60), sc=left%60;
+  feed.vk=curIdx; if(feed.key!==feedKey()) showFeed();   /* vakit veya gün değişince içerik yenilenir */
   $('hName').textContent=VNAMES[curIdx][1];
   $('hSub').textContent='Vaktin Çıkmasına';
   $('hClock').innerHTML=pad2(h)+':'+pad2(m)+'<small>:'+pad2(sc)+'</small>';

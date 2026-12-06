@@ -291,7 +291,7 @@ async function render(g){
     var cf=loc(g), doc=await getDoc(cf[0]), page=await doc.getPage(cf[1]);
     if(my!==seq) return;
     var v1=page.getViewport({scale:1}), size=fit(v1);
-    var qlt=Math.min((window.devicePixelRatio||1)*1.5,4);
+    var qlt=Math.min((window.devicePixelRatio||1)*2.5,6);
     while(size.w*size.h*qlt*qlt>14e6) qlt*=0.9;
     var vp=page.getViewport({scale:size.w*qlt/v1.width});
     var cv=document.createElement('canvas');
@@ -414,7 +414,7 @@ function setReading(on){
     if(on && document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){}); }
     if(!on && document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
   }catch(e){}
-  setTimeout(function(){ lastW=0; render(state.g); },80);
+  setTimeout(function(){ relayout(true); },80);
 }
 $('btnFull').addEventListener('click',function(){ setReading(true); });
 $('btnExit').addEventListener('click',function(){ setReading(false); });
@@ -502,19 +502,32 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='f'||e.key==='F'){ setReading(!state.reading); }
 });
 
-var rt=null, lastW=0, lastH=0;
-function relayout(){
-  var vv=window.visualViewport;
-  if(vv && vv.scale>1.01) return;            /* yakınlaştırma sırasında yeniden çizme/boyutlandırma yok */
-  clearTimeout(rt);
-  rt=setTimeout(function(){
-    var w=stage.clientWidth, h=stage.clientHeight;
-    if(w===lastW && h===lastH) return;       /* gerçek boyut değişmediyse dokunma */
-    lastW=w; lastH=h; render(state.g);
-  },200);
+var rt=null, rt2=null, lastW=0, lastH=0;
+/* Yakınlaştırmadan kalan ölçeği ve kaydırma konumunu sıfırla (iOS'ta kalıcı kalabiliyor) */
+function resetZoom(){
+  var m=document.querySelector('meta[name=viewport]'); if(!m) return;
+  var c=m.getAttribute('content');
+  m.setAttribute('content',c+', maximum-scale=1');
+  setTimeout(function(){ m.setAttribute('content',c); },150);
 }
-window.addEventListener('resize',relayout);
-window.addEventListener('orientationchange',relayout);
+function resetScroll(){
+  try{ window.scrollTo(0,0); document.documentElement.scrollLeft=0; document.body.scrollLeft=0; }catch(e){}
+  stage.scrollLeft=0; stage.scrollTop=0;
+}
+function relayout(force){
+  clearTimeout(rt); clearTimeout(rt2);
+  rt=setTimeout(function(){
+    var vv=window.visualViewport;
+    if(vv && vv.scale>1.01){ if(!force) return; resetZoom(); }
+    resetScroll();
+    var w=stage.clientWidth, h=stage.clientHeight;
+    if(!force && w===lastW && h===lastH) return;
+    lastW=w; lastH=h; render(state.g);
+  },force?250:200);
+  if(force){ rt2=setTimeout(function(){ resetScroll(); lastW=stage.clientWidth; lastH=stage.clientHeight; render(state.g); },800); }
+}
+window.addEventListener('resize',function(){ relayout(false); });
+window.addEventListener('orientationchange',function(){ relayout(true); });
 
 /* Çift dokunma yakınlaştırmasını engelle (iki parmakla büyütme çalışır) */
 var lastTap=0;

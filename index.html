@@ -28,7 +28,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.app{position:fixed;left:0;top:0;width:100%;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.app{position:fixed;left:0;top:0;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-callout:none}
 
 /* Üst çubuk */
@@ -78,7 +78,7 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 .nav:active{filter:brightness(1.25)}
 .nav:disabled{opacity:.35;cursor:default}
 .where{flex:1;min-width:0;text-align:center}
-.where-name{font-family:var(--serif);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where-name{font-family:var(--serif);font-size:17px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .where-sub{display:flex;justify-content:center;align-items:center;gap:6px;color:var(--muted);font-size:14px;margin-top:2px}
 .where-sub input{width:3.6em;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--bg);text-align:center;
   font-size:16px;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;padding:0}
@@ -125,6 +125,7 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .cuz-detail .slist button:active{background:var(--bar)}
 .hint{margin:8px 4px 0;color:var(--muted);font-size:14px}
 
+@media (max-width:480px){.nav .t{display:none}.nav{padding:0 14px}.where-name{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.loadbar::before{animation:none;width:100%;opacity:.6}}
 </style>
 </head>
@@ -155,13 +156,13 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 
   <footer class="bottom">
     <button class="nav" id="prev" aria-label="Önceki sayfa">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>Önceki
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg><span class="t">Önceki</span>
     </button>
     <div class="where">
       <div class="where-name" id="where"></div>
       <div class="where-sub"><span>Sayfa</span><input id="pg" type="text" inputmode="numeric" pattern="[0-9]*" aria-label="Sayfa numarası"><span>/ 604</span></div>
     </div>
-    <button class="nav" id="next" aria-label="Sonraki sayfa">Sonraki
+    <button class="nav" id="next" aria-label="Sonraki sayfa"><span class="t">Sonraki</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
     </button>
   </footer>

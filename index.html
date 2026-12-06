@@ -28,7 +28,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.app{position:fixed;left:0;top:0;width:100%;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+.app{position:fixed;left:0;top:0;width:100%;height:100%;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-callout:none}
 
 /* Üst çubuk */
@@ -414,7 +414,7 @@ function setReading(on){
     if(on && document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(function(){}); }
     if(!on && document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
   }catch(e){}
-  setTimeout(function(){ render(state.g); },80);
+  setTimeout(function(){ lastW=0; render(state.g); },80);
 }
 $('btnFull').addEventListener('click',function(){ setReading(true); });
 $('btnExit').addEventListener('click',function(){ setReading(false); });
@@ -502,17 +502,19 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='f'||e.key==='F'){ setReading(!state.reading); }
 });
 
-var rt=null, rt2=null;
-function setH(){ $('app').style.height=window.innerHeight+'px'; }
+var rt=null, lastW=0, lastH=0;
 function relayout(){
-  setH();
-  clearTimeout(rt); rt=setTimeout(function(){ setH(); render(state.g); },150);
-  clearTimeout(rt2); rt2=setTimeout(function(){ setH(); render(state.g); },500);
+  var vv=window.visualViewport;
+  if(vv && vv.scale>1.01) return;            /* yakınlaştırma sırasında yeniden çizme/boyutlandırma yok */
+  clearTimeout(rt);
+  rt=setTimeout(function(){
+    var w=stage.clientWidth, h=stage.clientHeight;
+    if(w===lastW && h===lastH) return;       /* gerçek boyut değişmediyse dokunma */
+    lastW=w; lastH=h; render(state.g);
+  },200);
 }
 window.addEventListener('resize',relayout);
 window.addEventListener('orientationchange',relayout);
-if(window.visualViewport) window.visualViewport.addEventListener('resize',setH);
-setH();
 
 /* Çift dokunma yakınlaştırmasını engelle (iki parmakla büyütme çalışır) */
 var lastTap=0;

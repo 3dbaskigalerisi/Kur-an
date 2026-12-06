@@ -284,15 +284,17 @@ function layoutSheet(cv,size,dx){
   sheet.style.width=Math.floor(sw*k)+'px'; sheet.style.height=Math.floor(h)+'px';
   sheet.replaceChildren(cv);
 }
-async function render(g){
+var lastZ=1;
+async function render(g,keep){
   var my=++seq;
-  loading(true); $('error').hidden=true;
+  if(!keep){ loading(true); $('error').hidden=true; }
   try{
     var cf=loc(g), doc=await getDoc(cf[0]), page=await doc.getPage(cf[1]);
     if(my!==seq) return;
     var v1=page.getViewport({scale:1}), size=fit(v1);
-    var qlt=Math.min((window.devicePixelRatio||1)*2.5,6);
-    while(size.w*size.h*qlt*qlt>14e6) qlt*=0.9;
+    var zoom=(window.visualViewport&&window.visualViewport.scale)||1; if(zoom<1) zoom=1; lastZ=zoom;
+    var qlt=Math.min((window.devicePixelRatio||1)*2.5*zoom,12);
+    while(size.w*size.h*qlt*qlt>14e6) qlt*=0.9;   /* iOS tuval sınırı ~16,7 milyon piksel */
     var vp=page.getViewport({scale:size.w*qlt/v1.width});
     var cv=document.createElement('canvas');
     cv.width=Math.floor(vp.width); cv.height=Math.floor(vp.height);
@@ -303,7 +305,7 @@ async function render(g){
     await task.promise;
     if(my!==seq) return;
     layoutSheet(cv,size,frameShift(g,size.w));
-    stage.scrollTo(0,0);
+    if(!keep) stage.scrollTo(0,0);
     loading(false);
     if(cf[1]>=cf[0]*0+18 && cf[0]<30){ getDoc(cf[0]+1).catch(function(){}); }
   }catch(err){
@@ -526,6 +528,14 @@ function relayout(force){
   },force?250:200);
   if(force){ rt2=setTimeout(function(){ resetScroll(); lastW=stage.clientWidth; lastH=stage.clientHeight; render(state.g); },800); }
 }
+var zt=null;
+if(window.visualViewport) window.visualViewport.addEventListener('resize',function(){
+  clearTimeout(zt);
+  zt=setTimeout(function(){           /* yakınlaştırma bitince sayfayı o ölçekte yeniden, keskin çiz */
+    var z=window.visualViewport.scale;
+    if(Math.abs(z-lastZ)>0.15) render(state.g,true);
+  },300);
+});
 window.addEventListener('resize',function(){ relayout(false); });
 window.addEventListener('orientationchange',function(){ relayout(true); });
 

@@ -58,8 +58,8 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 .stage{position:relative;overflow:auto;overscroll-behavior:contain;display:flex;
   padding:10px calc(var(--sr) + 10px) 10px calc(var(--sl) + 10px);
   touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;background:var(--bg)}
-.sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:var(--paper,#fff);border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
-.sheet::before{content:"";position:absolute;inset:0;background:var(--paper-raw,#fff);filter:contrast(1.12)}
+.sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:#fff;border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
+.sheet::before{content:"";position:absolute;inset:0;background:#fff}
 .sheet canvas{position:absolute;top:0;display:block;background:#fff;filter:contrast(1.12);z-index:1}
 .loadbar{position:absolute;left:0;top:0;right:0;height:2px;overflow:hidden;opacity:0;transition:opacity .15s;pointer-events:none}
 .loadbar.on{opacity:1}
@@ -72,18 +72,34 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
   background:var(--accent);color:var(--accent-ink);font-weight:600}
 
 /* Alt çubuk */
-.bottom{display:flex;align-items:center;gap:10px;padding:8px calc(var(--sr) + 10px) calc(var(--sb) + 8px) calc(var(--sl) + 10px);
+.bottom{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:8px calc(var(--sr) + 10px) calc(var(--sb) + 8px) calc(var(--sl) + 10px);
   background:var(--bar);border-top:1px solid var(--line)}
 .nav{flex:none;display:flex;align-items:center;gap:4px;height:48px;padding:0 14px;border-radius:14px;background:var(--bar2);font-size:15px}
 .nav svg{width:20px;height:20px}
 .nav:active{filter:brightness(1.25)}
 .nav:disabled{opacity:.35;cursor:default}
-.where{flex:1;min-width:0;text-align:center}
+.where{min-width:0;text-align:center}
 .where-name{font-family:var(--serif);font-size:17px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .where-sub{display:flex;justify-content:center;align-items:center;gap:6px;color:var(--muted);font-size:14px;margin-top:2px}
 .where-sub input{width:3.6em;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--bg);text-align:center;
   font-size:16px;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;padding:0}
 .where-sub input:focus{border-color:var(--accent);outline:none}
+
+/* Sesli okuma */
+.play{grid-column:2;grid-row:2;justify-self:center;margin-top:5px;height:26px;padding:0 12px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
+.play svg{width:14px;height:14px;flex:none}
+#prev{grid-column:1;grid-row:1/3;align-self:center}
+#next{grid-column:3;grid-row:1/3;align-self:center}
+.where{grid-column:2;grid-row:1}
+.play .i-pause,.play .i-spin{display:none}
+.play[data-s="playing"] .i-play,.play[data-s="loading"] .i-play{display:none}
+.play[data-s="playing"] .i-pause{display:block}
+.play[data-s="loading"] .i-spin{display:block;animation:spin .9s linear infinite}
+.play[data-s="error"]{background:#7a3b3b;color:#fff}
+.play:active{filter:brightness(1.15)}
+.play[hidden]{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.play .i-spin{animation:none}}
 
 /* Tam ekran okuma */
 .exit{display:none;position:fixed;right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + 12px);z-index:30;width:44px;height:44px;
@@ -165,6 +181,12 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
     </div>
     <button class="nav" id="next" aria-label="Sonraki sayfa"><span class="t">Sonraki</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+    <button class="play" id="play" data-s="idle" aria-label="Bu sayfayı sesli dinle">
+      <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>
+      <svg class="i-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+      <span class="lbl">Sayfayı dinle</span>
     </button>
   </footer>
 </div>
@@ -283,7 +305,6 @@ function layoutSheet(cv,size,dx,bg){
   var w=size.w*k, h=size.h*k;
   cv.style.width=w+'px'; cv.style.height=h+'px'; cv.style.left=((pad+dx)*k)+'px';
   sheet.style.width=Math.floor(sw*k)+'px'; sheet.style.height=Math.floor(h)+'px';
-  if(bg){ sheet.style.setProperty('--paper-raw',bg); sheet.style.setProperty('--paper',bg); }
   sheet.replaceChildren(cv);
 }
 /* Yanlardaki boşluğun rengi sayfanın kağıt rengiyle aynı olsun: tuvalin köşelerinden örnekle,
@@ -350,6 +371,7 @@ async function render(g,keep){
 /* ---------- Gezinme ---------- */
 function go(g){
   g=Math.max(0,Math.min(MAX,Math.round(Number(g)||0)));
+  if(g!==state.g) stopAudio();
   state.g=g; save('kuran:g',g);
   try{history.replaceState(null,'','#'+g);}catch(e){}
   updateUI();
@@ -360,6 +382,7 @@ function updateUI(){
   $('where').textContent=label(g);
   pg.value=g;
   $('prev').disabled=g<=0; $('next').disabled=g>=MAX;
+  playBtn.hidden=g>LAST;
   var c=cuzOf(g);
   Array.prototype.forEach.call($('cuzGrid').children,function(b){ b.setAttribute('aria-current', String(+b.dataset.c===c)); });
   var cur=0; S.forEach(function(s){ if(s.g<=g) cur=s.i; });
@@ -426,6 +449,39 @@ q.addEventListener('keydown',function(e){
   else if(e.key==='Escape'){ q.value=''; closeResults(); q.blur(); }
 });
 document.addEventListener('click',function(e){ if(!results.hidden && !e.target.closest('.search')) closeResults(); });
+
+/* ---------- Sesli okuma ---------- */
+var AUDIO_BASE='https://www.karekodkuran.com/a/';
+var playBtn=$('play'), audio=new Audio(), audioPage=-1;
+audio.preload='none';
+function audioUrl(g){ return AUDIO_BASE+'Sayfa'+('00'+g).slice(-3)+'.mp3'; }   /* 0 -> Sayfa000.mp3 (Fâtiha) ... 604 -> Sayfa604.mp3 */
+function setPlay(st){
+  playBtn.dataset.s=st;
+  var t={idle:'Sayfayı dinle',loading:'Yükleniyor…',playing:'Duraklat',error:'Ses yüklenemedi, tekrar dene'}[st];
+  playBtn.querySelector('.lbl').textContent=t; playBtn.setAttribute('aria-label',t);
+}
+function stopAudio(){
+  audio.pause();
+  try{ audio.removeAttribute('src'); audio.load(); }catch(e){}
+  audioPage=-1; setPlay('idle');
+}
+playBtn.addEventListener('click',function(){
+  var g=state.g;
+  if(g>LAST) return;
+  if(audioPage===g && !audio.paused){ audio.pause(); return; }          /* çalıyorsa duraklat */
+  if(audioPage===g && audio.src && playBtn.dataset.s!=='error'){        /* duraklatılmışsa kaldığı yerden devam */
+    audio.play().catch(function(){ setPlay('error'); });
+    return;
+  }
+  audioPage=g; setPlay('loading');
+  audio.src=audioUrl(g);
+  audio.play().catch(function(){ if(audioPage===g) setPlay('error'); });
+});
+audio.addEventListener('playing',function(){ setPlay('playing'); });
+audio.addEventListener('waiting',function(){ if(!audio.paused) setPlay('loading'); });
+audio.addEventListener('pause',function(){ if(!audio.ended && audioPage>=0 && playBtn.dataset.s!=='error') setPlay('idle'); });
+audio.addEventListener('ended',function(){ audio.currentTime=0; setPlay('idle'); });
+audio.addEventListener('error',function(){ if(audioPage>=0) setPlay('error'); });
 
 /* ---------- Sayfa kutusu ---------- */
 function jump(){ var v=parseInt(pg.value,10); if(isNaN(v)){ pg.value=state.g; return; } go(v); pg.blur(); }

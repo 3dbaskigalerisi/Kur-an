@@ -359,6 +359,37 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .ov-in{max-width:560px;margin:0 auto}
 .fr-wrap{flex:1;min-height:0;position:relative;background:#000}
 .fr-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Yakın camiler haritası */
+.cm-wrap{flex:1;min-height:0;position:relative;background:#0d1a22;overflow:hidden}
+#cmMap{position:absolute;inset:0;background:#0d1a22}
+.cm-note{position:absolute;z-index:1000;top:10px;left:50%;transform:translateX(-50%);max-width:calc(100% - 140px);padding:8px 14px;border-radius:18px;
+  background:rgba(18,36,48,.92);color:var(--text);font-size:14px;text-align:center;pointer-events:none}
+.cm-note:empty{display:none}
+.cm-loc{position:absolute;z-index:1000;top:10px;right:calc(var(--sr) + 10px);width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(28,28,30,.92);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.cm-loc svg{width:24px;height:24px}
+.cm-loc:active{filter:brightness(1.4)}
+.cm-cards{position:absolute;z-index:1000;left:0;right:0;bottom:0;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  padding:8px calc((100% - min(78vw,340px))/2) calc(var(--sb) + 14px)}
+.cm-cards::-webkit-scrollbar{display:none}
+.cm-cards:empty{display:none}
+.cm-card{flex:0 0 min(78vw,340px);scroll-snap-align:center;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-radius:18px;
+  background:rgba(28,28,30,.95);border:2px solid transparent;box-shadow:0 4px 18px rgba(0,0,0,.45);cursor:pointer}
+.cm-card.on{border-color:var(--accent)}
+.cm-tx{flex:1;min-width:0}
+.cm-t{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-s{margin-top:2px;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-go{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
+.cm-go svg{width:20px;height:20px}
+.cm-pin{background:none;border:0}
+.cm-pin svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.cm-pin.on svg{filter:drop-shadow(0 0 7px rgba(255,205,90,.95));transform:scale(1.18);transform-origin:50% 100%}
+.cm-lb{position:absolute;left:50%;top:44px;transform:translateX(-50%);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:700 13px/1.15 system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 3px #000;pointer-events:none}
+.cm-nolabel .cm-lb{display:none}
+.cm-wrap .leaflet-control-attribution{background:rgba(13,26,34,.75);color:#cbd5db;font-size:10px}
+.cm-wrap .leaflet-control-attribution a{color:#dcb56c}
+
 .fr-note{flex:none;margin:0;padding:10px 14px calc(var(--sb) + 10px);text-align:center;color:var(--muted);font-size:14px}
 .fr-note a{color:var(--accent)}
 
@@ -877,9 +908,13 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
   <p class="fr-note">Yayın açılmazsa <a id="lvExt" href="#" target="_blank" rel="noopener">YouTube’da aç</a></p>
 </section>
 <section class="ov" id="cm" hidden role="dialog" aria-modal="true" aria-label="Yakın Camiler">
-  <div class="ov-top"><button class="sv-ico" id="cmBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Yakın Camiler</div><span style="width:48px"></span></div>
-  <div class="fr-wrap"><iframe id="cmFrame" title="Yakın camiler haritası" allow="geolocation" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <p class="fr-note" id="cmNote">Konum alınıyor…</p>
+  <div class="ov-top"><button class="sv-ico" id="cmBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">Yakın Camiler</div><button class="sv-ico" id="cmLayer" type="button" aria-label="Harita türünü değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button></div>
+  <div class="cm-wrap">
+    <div id="cmMap"></div>
+    <div class="cm-note" id="cmNote" aria-live="polite"></div>
+    <button class="cm-loc" id="cmLoc" type="button" aria-label="Konumuma git"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.500 11 20.500 3.500 13 20.500l-2-7z"/></svg></button>
+    <div class="cm-cards" id="cmCards"></div>
+  </div>
 </section>
 
 <div class="menu" id="menu" hidden>
@@ -900,7 +935,7 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
         <button data-dir="mushaf" aria-pressed="true">Mushaf gibi<br><small>sağa kaydır: sonraki</small></button>
         <button data-dir="normal" aria-pressed="false">Normal<br><small>sola kaydır: sonraki</small></button>
       </div>
-      <p class="hint">Yakınlaştırmak için iki parmakla büyütün. Kaydırma ile sayfa çevirme, yakınlaştırılmamış sayfada çalışır.</p>
+      <p class="hint">Yakınlaştırmak için sayfaya iki kez dokunun (tekrar iki kez dokunursanız uzaklaşır) ya da iki parmakla büyütün. Kaydırma ile sayfa çevirme, yakınlaştırılmamış sayfada çalışır.</p>
     </div>
   </section>
 </div>
@@ -975,7 +1010,7 @@ function fit(v1){
   var ratio=v1.height/v1.width, w;
   if(aw>ah*1.05 && ah<600){ w=Math.min(aw,1000); }          /* telefon yatay: genişliğe sığdır, aşağı kaydır */
   else { w=Math.min(aw, ah/ratio, 900); }                  /* dikey/masaüstü: sayfanın tamamı görünsün */
-  w=Math.max(w,120);
+  w=Math.max(w,120)*zf;
   return {w:Math.floor(w), h:Math.floor(w*ratio)};
 }
 /* PDF'lerde çerçeve tek sayfalarda biraz sağda, çift sayfalarda biraz solda (kitap gibi) ve her sayfada aynı yerde.
@@ -987,7 +1022,7 @@ function frameShift(g,cssW){
 }
 function layoutSheet(cv,size,dx,bg){
   var cs=getComputedStyle(stage);
-  var aw=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  var aw=(stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))*zf;
   var pad=FRAME_OFF*size.w, sw=size.w+2*pad, k=sw>aw?aw/sw:1;
   var w=size.w*k, h=size.h*k;
   cv.style.width=w+'px'; cv.style.height=h+'px'; cv.style.left=((pad+dx)*k)+'px';
@@ -1017,6 +1052,7 @@ function paperColor(cv){
     return 'rgb('+f(c[0])+','+f(c[1])+','+f(c[2])+')';
   }catch(e){ return '#fff'; }
 }
+var zf=1;   /* uygulama içi yakınlaştırma (çift dokunma): 1 = sığdır, 2 = yakın */
 var lastZ=1;
 async function render(g,keep){
   var my=++seq;
@@ -1026,7 +1062,7 @@ async function render(g,keep){
     if(my!==seq) return;
     var v1=page.getViewport({scale:1}), size=fit(v1);
     var zoom=(window.visualViewport&&window.visualViewport.scale)||1; if(zoom<1) zoom=1; lastZ=zoom;
-    var csx=getComputedStyle(stage), aw0=stage.clientWidth-parseFloat(csx.paddingLeft)-parseFloat(csx.paddingRight);
+    var csx=getComputedStyle(stage), aw0=(stage.clientWidth-parseFloat(csx.paddingLeft)-parseFloat(csx.paddingRight))*zf;
     var sw0=size.w*(1+2*FRAME_OFF), kk=sw0>aw0?aw0/sw0:1;
     /* ekran pikselinin tam 2 katı: tarayıcı küçültürken tam sayı oranla örnekler, yumuşatmaz */
     var qlt=Math.min((window.devicePixelRatio||1)*zoom*2/kk,14);
@@ -2660,12 +2696,39 @@ stage.addEventListener('touchstart',function(e){
 },{passive:true});
 stage.addEventListener('touchend',function(e){
   if(multi) return;
+  if(zf>1) return;   /* yakınken tek parmak sayfayı kaydırır, çevirmez */
   var vv=window.visualViewport; if(vv && vv.scale>1.05) return;
   var t=e.changedTouches[0], dx=t.clientX-tx, dy=t.clientY-ty;
   if(Date.now()-tt<800 && Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.6){
     var right=dx>0;
     turn(state.dir==='mushaf'?right:!right);
   }
+},{passive:true});
+/* Tek parmakla çift dokunma: sayfayı yakınlaştır / uzaklaştır (iki parmakla büyütme de çalışmaya devam eder) */
+var dtT=0, dtX=0, dtY=0, dtBusy=false;
+async function zoomToggle(cx,cy){
+  if(dtBusy) return; dtBusy=true;
+  try{
+    var r=sheet.getBoundingClientRect();
+    var fx=r.width?(cx-r.left)/r.width:.5, fy=r.height?(cy-r.top)/r.height:.5;
+    fx=Math.max(0,Math.min(1,fx)); fy=Math.max(0,Math.min(1,fy));
+    zf=(zf>1)?1:2;
+    loading(true);
+    await render(state.g,true);
+    if(zf===1){ stage.scrollLeft=0; stage.scrollTop=0; }
+    else{
+      stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-stage.clientWidth/2);
+      stage.scrollTop=Math.max(0,sheet.offsetTop+fy*sheet.offsetHeight-stage.clientHeight/2);
+    }
+  }catch(e){}
+  loading(false); dtBusy=false;
+}
+stage.addEventListener('touchend',function(e){
+  if(multi||e.touches.length>0||e.changedTouches.length!==1) return;
+  var t=e.changedTouches[0], now=Date.now();
+  if(now-tt>300||Math.abs(t.clientX-tx)>12||Math.abs(t.clientY-ty)>12){ dtT=0; return; }   /* kaydırma veya uzun basış: dokunuş sayılmaz */
+  if(dtT&&now-dtT<350&&Math.abs(t.clientX-dtX)<40&&Math.abs(t.clientY-dtY)<40){ dtT=0; zoomToggle(t.clientX,t.clientY); }
+  else{ dtT=now; dtX=t.clientX; dtY=t.clientY; }
 },{passive:true});
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();
@@ -2741,25 +2804,225 @@ function lvOpen(){ $('lvExt').href=LIVE_EXT; $('lvFrame').src=LIVE_EMBED; $('lv'
 function lvClose(){ $('lv').hidden=true; $('lvFrame').src='about:blank'; } CLOSERS.lv=lvClose;
 $('hLive').addEventListener('click',lvOpen); $('lvBack').addEventListener('click',lvClose);
 
-/* Yakın camiler: konumu al, harita sayfa içinde açılsın */
+/* Yakın camiler: canlı harita (Leaflet; uydu: Esri, harita: OpenStreetMap; camiler: OpenStreetMap / Overpass) */
 var camiBusy=false;
-function cmClose(){ $('cm').hidden=true; $('cmFrame').src='about:blank'; camiBusy=false; } CLOSERS.cm=cmClose;
+var cm={map:null,group:null,tl:null,style:read('kuran:cmmap')==='map'?'map':'sat',user:null,fix:null,dot:null,acc:null,
+        pins:[],subs:[],list:[],sel:-1,watch:null,req:0,prog:false,fit:true,base:'',lib:null,st:0};
+var CM_PIN='<svg viewBox="0 0 34 42" width="34" height="42"><path d="M17 1C8.200 1 1 8.100 1 17c0 11.700 16 24 16 24s16-12.300 16-24C33 8.100 25.800 1 17 1z" fill="#f28c28" stroke="rgba(0,0,0,.3)" stroke-width="1.500"/><circle cx="17" cy="17" r="11" fill="#f7e6d3"/><path d="M11 24v-5.500c0-3.300 2.700-6 6-6s6 2.700 6 6V24z" fill="#8a5a3b"/><path d="M8.600 24V15h2.400v9zM23 24V15h2.400v9z" fill="#8a5a3b"/><path d="M9.800 11.500l1.200 3H8.600zM24.200 11.500l1.200 3H23z" fill="#8a5a3b"/><path d="M17 8.500v4" stroke="#8a5a3b" stroke-width="1.200"/></svg>';
+var OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+function cmNote(t){ $('cmNote').textContent=t||''; }
+function cmEsc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function cmDist(a,b){
+  var R=6371000,p=Math.PI/180,dl=(b.lat-a.lat)*p,dn=(b.lon-a.lon)*p;
+  var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*p)*Math.cos(b.lat*p)*Math.sin(dn/2)*Math.sin(dn/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(x)));
+}
+function cmSub(d){
+  var t=d<1000?(Math.max(10,Math.round(d/10)*10)+' m'):((d/1000).toFixed(1).replace('.',',')+' km');
+  return d<3000?t+' · yürüyerek '+Math.max(1,Math.round(d/80))+' dk':t;
+}
+function cmDir(m){
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  return ios?'https://maps.apple.com/?daddr='+m.lat+','+m.lon+'&dirflg=w':'https://www.google.com/maps/dir/?api=1&destination='+m.lat+','+m.lon+'&travelmode=walking';
+}
+function cmLoadLib(){
+  if(window.L&&window.L.map) return Promise.resolve();
+  if(cm.lib) return cm.lib;
+  cm.lib=Promise.all([
+    new Promise(function(ok,no){ var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; l.onload=ok; l.onerror=no; document.head.appendChild(l); }),
+    new Promise(function(ok,no){ var j=document.createElement('script'); j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; j.onload=ok; j.onerror=no; document.head.appendChild(j); })
+  ]).catch(function(){ cm.lib=null; throw 0; });
+  return cm.lib;
+}
+function cmIcon(name,on){
+  return L.divIcon({className:'cm-pin'+(on?' on':''),iconSize:[34,42],iconAnchor:[17,41],html:CM_PIN+'<span class="cm-lb">'+cmEsc(name)+'</span>'});
+}
+function cmApplyStyle(){
+  var m=cm.map, T='https://server.arcgisonline.com/ArcGIS/rest/services/';
+  if(cm.tl) cm.tl.forEach(function(l){ m.removeLayer(l); });
+  if(cm.style==='sat'){
+    cm.tl=[L.tileLayer(T+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:19,attribution:'Görüntü © Esri, Maxar'}),
+           L.tileLayer(T+'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:19}),
+           L.tileLayer(T+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:19})];
+  }else{
+    cm.tl=[L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:19,attribution:'Harita © OpenStreetMap'})];
+  }
+  cm.tl.forEach(function(l){ l.addTo(m); });
+  $('cmLayer').setAttribute('aria-label',cm.style==='sat'?'Düz haritaya geç':'Uydu görüntüsüne geç');
+}
+function cmLabelVis(){ $('cmMap').classList.toggle('cm-nolabel',cm.map.getZoom()<15); }
+function cmPad(){ return $('cmCards').offsetHeight+20; }
+function cmPanTo(m){
+  var z=cm.map.getZoom(), p=cm.map.project([m.lat,m.lon],z).add([0,cmPad()/2]);
+  cm.map.panTo(cm.map.unproject(p,z),{animate:true,duration:.35});
+}
+function cmInitMap(){
+  if(cm.map) return;
+  var m=cm.map=L.map('cmMap',{zoomControl:false,attributionControl:false,zoomSnap:.5,maxZoom:19,minZoom:3}).setView([here.lat,here.lon],14);
+  L.control.attribution({position:'topleft',prefix:false}).addAttribution('Camiler: © OpenStreetMap katkıcıları').addTo(m);
+  cm.group=L.layerGroup().addTo(m);
+  cmApplyStyle(); m.on('zoomend',cmLabelVis); cmLabelVis();
+  /* alttaki kartlar kaydırılınca ilgili cami seçilir ve haritada ortalanır */
+  $('cmCards').addEventListener('scroll',function(){
+    if(cm.prog) return; clearTimeout(cm.st);
+    cm.st=setTimeout(function(){
+      var box=$('cmCards'), r=box.getBoundingClientRect(), mid=r.left+r.width/2, best=-1, bd=1e9;
+      Array.prototype.forEach.call(box.children,function(el,i){ var q=el.getBoundingClientRect(), d=Math.abs(q.left+q.width/2-mid); if(d<bd){ bd=d; best=i; } });
+      if(best>=0&&best!==cm.sel) cmSelect(best,'scroll');
+    },120);
+  },{passive:true});
+}
+function cmQuery(lat,lon,r){
+  var q='[out:json][timeout:25];(nwr["amenity"="place_of_worship"]["religion"="muslim"](around:'+r+','+lat+','+lon+');nwr["building"="mosque"](around:'+r+','+lat+','+lon+'););out center tags;', i=0;
+  function next(){
+    if(i>=OVP.length) return Promise.reject(0);
+    var ctl=('AbortController' in window)?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); },14000);
+    return fetch(OVP[i++]+'?data='+encodeURIComponent(q),ctl?{signal:ctl.signal}:{})
+      .then(function(r){ clearTimeout(to); if(!r.ok) throw 0; return r.json(); })
+      .then(function(j){ if(!j||!j.elements) throw 0; return j.elements; })
+      .catch(function(){ clearTimeout(to); return next(); });
+  }
+  return next();
+}
+function cmParse(els){
+  var out=[];
+  els.forEach(function(e){
+    var lat=e.lat!=null?e.lat:(e.center&&e.center.lat), lon=e.lon!=null?e.lon:(e.center&&e.center.lon);
+    if(lat==null||lon==null) return;
+    var t=e.tags||{}, name=String(t['name:tr']||t.name||t.official_name||t['name:en']||'').trim();
+    out.push([+(+lat).toFixed(6),+(+lon).toFixed(6),name||'Cami']);
+  });
+  out.sort(function(a,b){ return (b[2]!=='Cami')-(a[2]!=='Cami'); });   /* adı olanlar önce */
+  var res=[];
+  out.forEach(function(m){
+    for(var i=0;i<res.length;i++){ if(cmDist({lat:m[0],lon:m[1]},{lat:res[i][0],lon:res[i][1]})<(m[2]===res[i][2]?120:30)) return; }   /* aynı caminin bina ve nokta kayıtları */
+    res.push(m);
+  });
+  return res.slice(0,150);
+}
+function cmKey(lat,lon,r){ return 'kuran:cm:'+lat.toFixed(3)+','+lon.toFixed(3)+':'+r; }
+function cmPrune(){
+  try{
+    var ks=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf('kuran:cm:')===0){ var c=getJSON(k); ks.push([k,c&&c.t||0]); } }
+    ks.sort(function(a,b){ return a[1]-b[1]; }); while(ks.length>8) localStorage.removeItem(ks.shift()[0]);
+  }catch(e){}
+}
+function cmGetMosques(lat,lon,r){
+  var k=cmKey(lat,lon,r), c=getJSON(k);
+  if(c&&c.l&&Date.now()-c.t<3*864e5) return Promise.resolve(c.l);
+  return cmQuery(lat,lon,r).then(function(els){ var l=cmParse(els); save(k,JSON.stringify({t:Date.now(),l:l})); cmPrune(); return l; });
+}
+function cmCacheAny(lat,lon){
+  var best=null; [2000,5000,10000].forEach(function(r){ var c=getJSON(cmKey(lat,lon,r)); if(c&&c.l&&c.l.length) best=c.l; });
+  return best;
+}
+function cmBuildPins(){
+  cm.group.clearLayers(); cm.pins=[]; cm.sel=-1;
+  cm.list.forEach(function(m,i){
+    var mk=L.marker([m.lat,m.lon],{icon:cmIcon(m.name,false),title:m.name,keyboard:false});
+    mk.on('click',function(){ cmSelect(i,'map'); }); mk.addTo(cm.group); cm.pins.push(mk);
+  });
+}
+function cmBuildCards(){
+  var box=$('cmCards'); box.innerHTML=''; cm.subs=[];
+  cm.list.forEach(function(m,i){
+    var c=document.createElement('div'); c.className='cm-card'; c.setAttribute('role','button'); c.tabIndex=0;
+    var bx=document.createElement('div'); bx.className='cm-tx';
+    var t=document.createElement('div'); t.className='cm-t'; t.textContent=m.name;
+    var d=document.createElement('div'); d.className='cm-s'; d.textContent=cmSub(m.d);
+    bx.appendChild(t); bx.appendChild(d);
+    var a=document.createElement('a'); a.className='cm-go'; a.href=cmDir(m); a.target='_blank'; a.rel='noopener'; a.setAttribute('aria-label',m.name+' için yol tarifi');
+    a.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.500 21l7.500-4 7.500 4z"/></svg>';
+    a.addEventListener('click',function(e){ e.stopPropagation(); });
+    c.appendChild(bx); c.appendChild(a);
+    c.addEventListener('click',function(){ cmSelect(i,'card'); });
+    c.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cmSelect(i,'card'); } });
+    box.appendChild(c); cm.subs.push(d);
+  });
+  box.scrollLeft=0;
+}
+function cmSelect(i,from){
+  var l=cm.list; if(!l[i]||!cm.pins[i]) return;
+  if(cm.sel>=0&&cm.pins[cm.sel]&&l[cm.sel]){ cm.pins[cm.sel].setIcon(cmIcon(l[cm.sel].name,false)); cm.pins[cm.sel].setZIndexOffset(0); }
+  cm.sel=i; cm.pins[i].setIcon(cmIcon(l[i].name,true)); cm.pins[i].setZIndexOffset(1000);
+  Array.prototype.forEach.call($('cmCards').children,function(c,k){ c.classList.toggle('on',k===i); });
+  if(from==='map'){ var el=$('cmCards').children[i]; cm.prog=true; try{ el.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); }catch(e){} setTimeout(function(){ cm.prog=false; },700); }
+  if(from==='map'||from==='card'||from==='scroll') cmPanTo(l[i]);
+}
+function cmFit(){
+  var o=cm.user||cm.fix, pts=[[o.lat,o.lon]];
+  cm.list.slice(0,6).forEach(function(m){ pts.push([m.lat,m.lon]); });
+  cm.map.fitBounds(L.latLngBounds(pts),{paddingTopLeft:[36,70],paddingBottomRight:[36,cmPad()+30],maxZoom:17,animate:false});
+}
+function cmShow(raw){
+  var o=cm.user||cm.fix;
+  cm.list=raw.map(function(r){ var m={lat:r[0],lon:r[1],name:r[2]}; m.d=cmDist(o,m); return m; }).sort(function(a,b){ return a.d-b.d; }).slice(0,40);
+  cmBuildPins(); cmBuildCards();
+  if(!cm.list.length){ cmNote('Yakınlarda cami bulunamadı.'); if(cm.fit){ cm.map.setView([o.lat,o.lon],15); cm.fit=false; } return; }
+  cmNote(cm.base);
+  if(cm.fit){ cmFit(); cm.fit=false; }
+  cmSelect(0,'init');
+}
+function cmFetch(){
+  var my=++cm.req, lat=cm.fix.lat, lon=cm.fix.lon, radii=[2000,5000,10000], i=0, best=null;
+  cmNote('Camiler aranıyor…');
+  function step(){
+    return cmGetMosques(lat,lon,radii[i]).then(function(l){ best=l; if(l.length<6&&++i<radii.length) return step(); return l; })
+      .catch(function(e){ if(best&&best.length) return best; throw e; });
+  }
+  step().then(function(l){ if(my===cm.req&&!$('cm').hidden) cmShow(l); }).catch(function(){
+    if(my!==cm.req||$('cm').hidden) return;
+    var c=cmCacheAny(lat,lon);
+    if(c&&c.length){ cmShow(c); cmNote('Çevrimdışı görünüyorsunuz; kayıtlı camiler gösteriliyor.'); }
+    else cmNote('Camiler alınamadı. İnternet bağlantınızı kontrol edin.');
+  });
+}
+function cmRefreshDist(){
+  var o=cm.user||cm.fix; if(!o) return;
+  cm.list.forEach(function(m,i){ m.d=cmDist(o,m); if(cm.subs[i]) cm.subs[i].textContent=cmSub(m.d); });
+}
+function cmOnPos(p){
+  var ll=[p.coords.latitude,p.coords.longitude];
+  cm.user={lat:ll[0],lon:ll[1],acc:p.coords.accuracy||0};
+  if(!cm.dot){
+    cm.acc=L.circle(ll,{radius:cm.user.acc,stroke:false,fillColor:'#2f7cf6',fillOpacity:.15,interactive:false}).addTo(cm.map);
+    cm.dot=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#2f7cf6',fillOpacity:1,interactive:false}).addTo(cm.map);
+  }else{ cm.dot.setLatLng(ll); cm.acc.setLatLng(ll).setRadius(cm.user.acc); }
+  if(cm.base){ cm.base=''; if(cm.list.length) cmNote(''); }
+  if(!cm.fix||cmDist(cm.fix,cm.user)>600){ cm.fix={lat:ll[0],lon:ll[1]}; cmFetch(); }   /* canlı: 600 m'den fazla yer değiştirince camileri yenile */
+  else cmRefreshDist();
+}
+function cmFallback(msg){
+  if(cm.fix) return;
+  cm.base=msg+'; '+(here.city||'kayıtlı konum')+' merkezine göre gösteriliyor.';
+  cm.fix={lat:here.lat,lon:here.lon}; cm.user=null; cmFetch();
+}
+function cmStopWatch(){ if(cm.watch!=null&&navigator.geolocation){ navigator.geolocation.clearWatch(cm.watch); } cm.watch=null; }
+function cmStartLocate(){
+  cmStopWatch(); cm.fix=null; cm.fit=true; cm.base=''; cm.req++;
+  if(!navigator.geolocation){ cmFallback('Konum desteklenmiyor'); return; }
+  cmNote('Konum alınıyor…');
+  cm.watch=navigator.geolocation.watchPosition(cmOnPos,function(err){ cmFallback(err&&err.code===1?'Konum izni verilmedi':'Konum alınamadı'); },{enableHighAccuracy:true,maximumAge:15000,timeout:15000});
+}
+function cmClose(){ $('cm').hidden=true; cmStopWatch(); camiBusy=false; } CLOSERS.cm=cmClose;
 $('cmBack').addEventListener('click',cmClose);
+$('cmLayer').addEventListener('click',function(){
+  if(!cm.map) return;
+  cm.style=cm.style==='sat'?'map':'sat'; save('kuran:cmmap',cm.style); cmApplyStyle();
+});
+$('cmLoc').addEventListener('click',function(){
+  if(!cm.map) return;
+  var u=cm.user||cm.fix; if(!cm.user){ cmStartLocate(); return; }
+  var z=Math.max(cm.map.getZoom(),16), p=cm.map.project([u.lat,u.lon],z).add([0,cmPad()/2]);
+  cm.map.setView(cm.map.unproject(p,z),z,{animate:true});
+});
 $('hCami').addEventListener('click',function(){
   if(camiBusy) return;
-  camiBusy=true; $('cmNote').textContent='Konum alınıyor…'; $('cm').hidden=false;
-  function done(lat,lon){
-    if($('cm').hidden) return;
-    camiBusy=false;
-    var u=(lat==null)
-      ? 'https://maps.google.com/maps?q='+encodeURIComponent('yakınımdaki camiler')+'&z=14&output=embed'
-      : 'https://maps.google.com/maps?q=cami&ll='+lat.toFixed(5)+','+lon.toFixed(5)+'&z=15&output=embed';
-    $('cmNote').textContent=lat==null?'Konum alınamadı; genel arama gösteriliyor.':'Konumunuza yakın camiler';
-    $('cmFrame').src=u;
-  }
-  if(!navigator.geolocation){ done(null); return; }
-  navigator.geolocation.getCurrentPosition(function(p){ done(p.coords.latitude,p.coords.longitude); },
-    function(){ done(null); },{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  camiBusy=true; $('cm').hidden=false; cmNote('Harita yükleniyor…');
+  cmLoadLib().then(function(){
+    if($('cm').hidden){ camiBusy=false; return; }
+    cmInitMap(); cm.map.invalidateSize(); cmStartLocate();
+  }).catch(function(){ camiBusy=false; cmNote('Harita yüklenemedi. İnternet bağlantınızı kontrol edip tekrar açın.'); });
 });
 
 /* Kazalar */

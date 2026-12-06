@@ -483,6 +483,12 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 .st-day[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .st-chev{color:var(--muted);font-size:22px;line-height:1}
 .st-ok{color:var(--accent);font-size:20px}
+.st-search{display:block;width:100%;height:46px;margin:4px 0 6px;padding:0 14px;border-radius:14px;border:1px solid #2a2a2c;background:#1b1b1d;color:var(--text);font-size:16px;-webkit-appearance:none;appearance:none}
+.st-search:focus{border-color:var(--accent);outline:none}
+.st-pick{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:46px;text-align:left;font-size:17px;color:var(--text)}
+.st-pick .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-del{flex:none;width:44px;height:44px;margin-right:-10px;color:var(--muted);font-size:20px}
+.st-sub{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
 </style>
 </head>
 <body>
@@ -665,6 +671,15 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
   <div class="ov-top"><button class="sv-ico" id="stsBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="ov-ttl">Ses</span><span style="width:44px"></span></div>
   <div class="ov-body"><div class="ov-in" id="stsBody"></div></div>
 </section>
+
+<section class="ov" id="stc" hidden role="dialog" aria-modal="true" aria-label="Şehir seç">
+  <div class="ov-top"><button class="sv-ico" id="stcBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span class="ov-ttl">Şehirler</span><span style="width:44px"></span></div>
+  <div class="ov-body"><div class="ov-in">
+    <input class="st-search" id="stcQ" type="search" placeholder="Şehir ara" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Şehir ara">
+    <div id="stcList"></div>
+  </div></div>
+</section>
+<input type="file" id="sndFile" accept="audio/*" hidden>
 
 <section class="ov" id="im" hidden role="dialog" aria-modal="true" aria-label="İmsakiye">
   <div class="ov-top"><button class="sv-ico" id="imBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="ov-ttl">İmsakiye</div><span style="width:48px"></span></div>
@@ -1299,13 +1314,15 @@ $('dNext').addEventListener('click',function(){ dYear++; $('dini').scrollTop=0; 
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&dOpen&&$('sv').hidden) closeDini(); });
 
 /* ---------- Konum ---------- */
-var DEF={lat:37.0,lon:35.3213,city:'Adana',def:true};   /* konum izni yoksa Adana (Diyanet verisi) */
+var DEF={lat:37.0,lon:35.3213,city:'Adana',def:true};   /* varsayılan: Adana (Diyanet verisi) */
+/* 81 il merkezi: [ad, enlem, boylam] */
+var PROV=[['Adana',37.0,35.3213],['Adıyaman',37.7648,38.2786],['Afyonkarahisar',38.7507,30.5567],['Ağrı',39.7191,43.0503],['Aksaray',38.3687,34.037],['Amasya',40.6499,35.8353],['Ankara',39.9334,32.8597],['Antalya',36.8969,30.7133],['Ardahan',41.1105,42.7022],['Artvin',41.1828,41.8183],['Aydın',37.8444,27.8458],['Balıkesir',39.6484,27.8826],['Bartın',41.6344,32.3375],['Batman',37.8812,41.1351],['Bayburt',40.2552,40.2249],['Bilecik',40.0567,30.0665],['Bingöl',38.8854,40.4966],['Bitlis',38.4006,42.1095],['Bolu',40.7392,31.6089],['Burdur',37.7203,30.2908],['Bursa',40.1885,29.061],['Çanakkale',40.1553,26.4142],['Çankırı',40.6013,33.6134],['Çorum',40.5506,34.9556],['Denizli',37.7765,29.0864],['Diyarbakır',37.9144,40.2306],['Düzce',40.8438,31.1565],['Edirne',41.6818,26.5623],['Elazığ',38.6810,39.2264],['Erzincan',39.75,39.5],['Erzurum',39.9,41.27],['Eskişehir',39.7767,30.5206],['Gaziantep',37.0662,37.3833],['Giresun',40.9128,38.3895],['Gümüşhane',40.46,39.4814],['Hakkâri',37.5744,43.7408],['Hatay',36.2021,36.1604],['Iğdır',39.9167,44.0333],['Isparta',37.7648,30.5566],['İstanbul',41.0082,28.9784],['İzmir',38.4237,27.1428],['Kahramanmaraş',37.5858,36.9371],['Karabük',41.2061,32.6204],['Karaman',37.1759,33.2287],['Kars',40.6013,43.0975],['Kastamonu',41.3887,33.7827],['Kayseri',38.7312,35.4787],['Kilis',36.7184,37.1212],['Kırıkkale',39.8468,33.5153],['Kırklareli',41.7333,27.2167],['Kırşehir',39.1425,34.1709],['Kocaeli',40.8533,29.8815],['Konya',37.8746,32.4932],['Kütahya',39.4167,29.9833],['Malatya',38.3552,38.3095],['Manisa',38.6191,27.4289],['Mardin',37.3212,40.7245],['Mersin',36.8121,34.6415],['Muğla',37.2153,28.3636],['Muş',38.9462,41.7539],['Nevşehir',38.6939,34.6857],['Niğde',37.9667,34.6833],['Ordu',40.9839,37.8764],['Osmaniye',37.0742,36.2478],['Rize',41.0201,40.5234],['Sakarya',40.7569,30.3781],['Samsun',41.2867,36.33],['Siirt',37.9333,41.95],['Sinop',42.0231,35.1531],['Sivas',39.7477,37.0179],['Şanlıurfa',37.1591,38.7969],['Şırnak',37.5164,42.4611],['Tekirdağ',40.9833,27.5167],['Tokat',40.3167,36.55],['Trabzon',41.0027,39.7168],['Tunceli',39.1079,39.5401],['Uşak',38.6823,29.4082],['Van',38.4891,43.4089],['Yalova',40.65,29.2667],['Yozgat',39.82,34.8044],['Zonguldak',41.4564,31.7987]];
 var here=getJSON('kuran:here')||DEF;
 function locKey(){ return here.lat.toFixed(2)+','+here.lon.toFixed(2); }
 function setLoc(l){
   var same=(l.lat===here.lat&&l.lon===here.lon);
   here=l; save('kuran:here',JSON.stringify(l)); $('hCityN').textContent=l.city;
-  if(!same){ vk=null; loadTimes(); loadWeather(); }
+  if(!same){ vk=null; save('kuran:vakit',''); loadTimes(); loadWeather(); }
 }
 function reverseCity(lat,lon){
   return fetchJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=tr').then(function(j){
@@ -1313,16 +1330,19 @@ function reverseCity(lat,lon){
     if(!c) throw 0; return c;
   });
 }
-function locate(manual){
-  if(!navigator.geolocation) return;
+/* GPS ile konum: manual=true ise her zaman günceller; cb(true/false) sonucu bildirir */
+function locate(manual,cb){
+  function fin(ok){ if(cb) cb(ok); }
+  if(!navigator.geolocation){ fin(false); return; }
   navigator.geolocation.getCurrentPosition(function(p){
     var lat=p.coords.latitude, lon=p.coords.longitude;
     var dx=(lon-here.lon)*111*Math.cos(lat*Math.PI/180), dy=(lat-here.lat)*111;
-    if(!manual && Math.sqrt(dx*dx+dy*dy)<5) return;       /* aynı yerdeyiz */
+    if(!manual && Math.sqrt(dx*dx+dy*dy)<5){ fin(true); return; }       /* aynı yerdeyiz */
     reverseCity(lat,lon).then(function(city){
-      if(norm(city)==='adana') setLoc(DEF); else setLoc({lat:lat,lon:lon,city:city,def:false});
-    }).catch(function(){ setLoc({lat:lat,lon:lon,city:'Konumum',def:false}); });
-  },function(){ /* izin verilmedi: mevcut konum kalır */ },{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
+      if(norm(city)==='adana') setLoc({lat:DEF.lat,lon:DEF.lon,city:DEF.city,def:true,sel:false}); else setLoc({lat:lat,lon:lon,city:city,def:false,sel:false});
+      fin(true);
+    }).catch(function(){ setLoc({lat:lat,lon:lon,city:'Konumum',def:false,sel:false}); fin(true); });
+  },function(){ fin(false); },{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
 }
 $('hCity').addEventListener('click',function(){ locate(true); });
 $('hCityN').textContent=here.city;
@@ -1361,7 +1381,7 @@ function loadWeather(){
 loadWeather();
 
 /* ---------- Ana ekran: vakitler ---------- */
-var ILCE=9146;   /* Adana (Diyanet) */
+var DIY='https://namazvakti.mtopal.dev';
 var home=$('home'), vk=null, vkTimer=null;
 var VNAMES=[['imsak','İmsak'],['gunes','Güneş'],['ogle','Öğle'],['ikindi','İkindi'],['aksam','Akşam'],['yatsi','Yatsı']];
 function pad2(n){ return (n<10?'0':'')+n; }
@@ -1377,8 +1397,28 @@ function normTimes(o){
   return ok?t:null;
 }
 var HM=HMON;
-function fromDiyanet(today){
-  return fetch('https://namazvakti.mtopal.dev/vakitler/'+ILCE).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+/* Seçili şehrin Diyanet merkez ilçe numarası (bir kez bulunur, saklanır) */
+function diyIlce(l){
+  if(l.def) return Promise.resolve(9146);
+  var nk=norm(l.city), known=PROV.some(function(p){ return norm(p[0])===nk; });
+  if(!known) return Promise.reject(0);
+  var ck='kuran:ilce:'+nk, c=read(ck);
+  if(c) return Promise.resolve(+c);
+  function arr(a,k){ return Array.isArray(a)?a:(a&&(a.data||a[k]))||[]; }
+  return fetchJSON(DIY+'/sehirler/2').then(function(a){
+    var sh=null; arr(a,'sehirler').forEach(function(x){ if(norm(pick(x,['SehirAdi','sehirAdi','adi','name'])||'')===nk) sh=x; });
+    if(!sh) throw 0;
+    return fetchJSON(DIY+'/ilceler/'+pick(sh,['SehirID','sehirId','id']));
+  }).then(function(a){
+    var list=arr(a,'ilceler'), m=null;
+    list.forEach(function(x){ if(!m && norm(pick(x,['IlceAdi','ilceAdi','adi','name'])||'')===nk) m=x; });
+    list.forEach(function(x){ if(!m && /merkez/.test(norm(pick(x,['IlceAdi','ilceAdi','adi','name'])||''))) m=x; });
+    var id=m&&pick(m,['IlceID','ilceId','id']); if(!id) throw 0;
+    save(ck,id); return +id;
+  });
+}
+function fromDiyanet(today,ilce){
+  return fetch(DIY+'/vakitler/'+ilce).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
     var arr=Array.isArray(j)?j:(j.vakitler||j.data||j.result||[]), row=null, i;
     for(i=0;i<arr.length;i++){
       var dt=pick(arr[i],['MiladiTarihUzunIso8601','MiladiTarihKisaIso8601','MiladiTarihKisa']);
@@ -1387,7 +1427,7 @@ function fromDiyanet(today){
     }
     if(!row) throw 0;
     var t=normTimes(row); if(!t) throw 0;
-    return {d:today,t:t,date:pick(row,['MiladiTarihUzun']),hijri:pick(row,['HicriTarihUzun'])};
+    return {d:today,t:t,date:pick(row,['MiladiTarihUzun']),hijri:pick(row,['HicriTarihUzun']),src:'Diyanet İşleri Başkanlığı'};
   });
 }
 function fromAladhan(today){
@@ -1399,21 +1439,22 @@ function fromAladhan(today){
     });
     if(!ok) throw 0;
     var hij=''; try{ hij=(+h.day)+' '+HM[+h.month.number-1]+' '+h.year; }catch(e){}
-    return {d:today,t:t,date:n.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),hijri:hij};
+    return {d:today,t:t,date:n.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}),hijri:hij,src:'Diyanet yöntemiyle hesaplama'};
   });
 }
 var vkReq=0;
-function loadTimes(){
+function loadTimes(cb){
   var today=ymd(new Date()), key=locKey(), my=++vkReq;
   var cached=getJSON('kuran:vakit');
-  if(cached && cached.d===today && cached.k===key && cached.t){ vk=cached; paintHome(); return; }
-  var p=here.def ? fromDiyanet(today).catch(function(){ return fromAladhan(today); }) : fromAladhan(today);
-  p.then(function(o){ if(my!==vkReq) return; o.k=key; vk=o; save('kuran:vakit',JSON.stringify(o)); paintHome(); })
+  if(cached && cached.d===today && cached.k===key && cached.t){ vk=cached; paintHome(); if(cb) cb(true); return; }
+  var p=diyIlce(here).then(function(id){ return fromDiyanet(today,id); }).catch(function(){ return fromAladhan(today); });
+  p.then(function(o){ if(my!==vkReq) return; o.k=key; vk=o; save('kuran:vakit',JSON.stringify(o)); paintHome(); if(cb) cb(true); })
    .catch(function(){
      if(my!==vkReq) return;
-     if(cached && cached.t && cached.k===key){ vk=cached; paintHome(); return; }
+     if(cached && cached.t && cached.k===key){ vk=cached; paintHome(); if(cb) cb(false); return; }
      $('hName').textContent='Vakitler alınamadı';
      $('hSub').textContent='İnternet bağlantınızı kontrol edin';
+     if(cb) cb(false);
    });
 }
 function paintHome(){
@@ -1443,7 +1484,7 @@ function tickHome(){
 var located=false;
 function showHome(){
   home.hidden=false;
-  if(!located){ located=true; locate(false); }
+  if(!located){ located=true; if(!here.sel) locate(false); }   /* elle seçilen şehir GPS ile ezilmez */
   loadTimes(); clearInterval(vkTimer); vkTimer=setInterval(tickHome,1000);
 }
 function hideHome(){ home.hidden=true; clearInterval(vkTimer); }
@@ -1453,9 +1494,23 @@ $('btnHome').addEventListener('click',function(){ stopAudio(); closeResults(); s
 
 /* ---------- Ayarlar: vakit bildirimleri ---------- */
 var NOTIF=[['imsak','İmsak','Sabah Ezanı','İmsak Vaktinden Önce Uyarı',45],['gunes','Güneş','Güneş Vakti','Güneş Vaktinden Önce Uyarı',30],['ogle','Öğle','Öğle Vakti','Öğle Vaktinden Önce Uyarı',45],['ikindi','İkindi','İkindi Vakti','İkindi Vaktinden Önce Uyarı',45],['aksam','Akşam','Akşam Vakti','Akşam Vaktinden Önce Uyarı',45],['yatsi','Yatsı','Yatsı Vakti','Yatsı Vaktinden Önce Uyarı',45]];
-var SNDS=[['m1','Melodi 1'],['m2','Melodi 2'],['m3','Melodi 3'],['zil','Zil'],['sessiz','Sessiz']];
+var SNDS=[['m1','Melodi 1'],['m2','Melodi 2'],['m3','Melodi 3'],['m4','Melodi 4'],['m5','Melodi 5'],['m6','Melodi 6'],['cin','Çınlama'],['kus','Kuş Sesi'],['zil','Zil'],['sessiz','Sessiz']];
+/* Ezan/salâ dosyaları: uygulamanın yanındaki sounds/ klasörüne konursa listede görünür */
+var FSNDS=[['f-ezan-sabah','Kısa Ezan (Sabah)','sounds/ezan-sabah.mp3'],['f-ezan-kisa','Kısa Ezan','sounds/ezan-kisa.mp3'],['f-ezan','Ezan','sounds/ezan.mp3'],['f-sala','Salâ','sounds/sala.mp3'],['f-tekbir','Tekbir','sounds/tekbir.mp3']];
+var SYN={
+  m1:{t:'sine',n:[[523,0],[659,.25],[784,.5],[1047,.75]]},
+  m2:{t:'sine',n:[[784,0],[659,.3],[523,.6]]},
+  m3:{t:'sine',n:[[440,0],[554,.2],[659,.4],[554,.6],[440,.8]]},
+  m4:{t:'triangle',n:[[392,0],[494,.18],[587,.36],[784,.54],[988,.72],[1175,.9]]},
+  m5:{t:'sine',d:1.1,n:[[880,0],[659,.6]]},
+  m6:{t:'triangle',n:[[659,0],[587,.25],[523,.5],[440,.75],[392,1]],d:.45},
+  cin:{t:'sine',d:2,g:.12,n:[[988,0],[1976,0],[2960,0],[988,.9],[1976,.9],[2960,.9]]},
+  kus:{t:'sine',d:.12,g:.18,n:[[2200,0],[2800,.08],[2400,.16],[3000,.34],[2600,.42],[3200,.5],[2800,.58]]},
+  zil:{t:'square',n:[[1200,0],[1200,.3],[1200,.6],[1200,.9]]}
+};
 var MINS=[5,10,15,20,30,45,60,90], DAYN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
-var nTimers=[], actx=null, sndCtx=null;
+var nTimers=[], actx=null, sndCtx=null, curAud=null, stMsg='';
+var usnds=[], fOk={}, UDB=null;
 function nDef(n){ return {at:{on:false,snd:'m1'},pre:{on:false,snd:'m2',min:n[4]},days:[]}; }
 var ncfg=getJSON('kuran:notif2');
 if(!ncfg){
@@ -1465,19 +1520,55 @@ if(!ncfg){
 NOTIF.forEach(function(n){ if(!ncfg[n[0]]) ncfg[n[0]]=nDef(n); });
 function nSave(){ save('kuran:notif2',JSON.stringify(ncfg)); nSchedule(); }
 function askNotif(){ try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch(e){} }
-function sndName(id){ for(var i=0;i<SNDS.length;i++) if(SNDS[i][0]===id) return SNDS[i][1]; return id; }
-function playSnd(id){
-  if(id==='sessiz') return;
+
+/* Kendi seslerim (IndexedDB) */
+function udb(){ return new Promise(function(res,rej){
+  if(UDB) return res(UDB);
+  try{ var r=indexedDB.open('kuran-snd',1);
+    r.onupgradeneeded=function(){ r.result.createObjectStore('s',{keyPath:'id'}); };
+    r.onsuccess=function(){ UDB=r.result; res(UDB); }; r.onerror=function(){ rej(); };
+  }catch(e){ rej(); } }); }
+function uAll(){ return udb().then(function(db){ return new Promise(function(res){
+  var q=db.transaction('s').objectStore('s').getAll(); q.onsuccess=function(){ res(q.result||[]); }; q.onerror=function(){ res([]); }; }); }).catch(function(){ return []; }); }
+function uPut(o){ return udb().then(function(db){ return new Promise(function(res,rej){
+  var t=db.transaction('s','readwrite'); t.objectStore('s').put(o); t.oncomplete=res; t.onerror=rej; }); }); }
+function uDel(id){ return udb().then(function(db){ return new Promise(function(res){
+  var t=db.transaction('s','readwrite'); t.objectStore('s').delete(id); t.oncomplete=res; t.onerror=res; }); }); }
+uAll().then(function(a){ usnds=a; });
+function probe(f){ if(f[0] in fOk) return; fOk[f[0]]=false;
+  try{ var a=new Audio(); a.preload='metadata'; a.onloadedmetadata=function(){ fOk[f[0]]=true; if(!$('sts').hidden) renderSnd(); }; a.src=f[2]; }catch(e){} }
+FSNDS.forEach(probe);
+
+function sndName(id){
+  var i; for(i=0;i<SNDS.length;i++) if(SNDS[i][0]===id) return SNDS[i][1];
+  for(i=0;i<FSNDS.length;i++) if(FSNDS[i][0]===id) return FSNDS[i][1];
+  for(i=0;i<usnds.length;i++) if(usnds[i].id===id) return usnds[i].name;
+  return 'Melodi 1';
+}
+function stopSnd(){ if(curAud){ try{ curAud.pause(); }catch(e){} curAud=null; } }
+function synth(id){
+  var d=SYN[id]; if(!d) return;
   try{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
-    var seqs={m1:[[523,0],[659,.25],[784,.5],[1047,.75]],m2:[[784,0],[659,.3],[523,.6]],m3:[[440,0],[554,.2],[659,.4],[554,.6],[440,.8]],zil:[[1200,0],[1200,.3],[1200,.6],[1200,.9]]};
-    (seqs[id]||[]).forEach(function(s){
+    var dur=d.d||.35, gv=d.g||.25;
+    d.n.forEach(function(s){
       var o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+s[1];
-      o.type=id==='zil'?'square':'sine'; o.frequency.value=s[0];
-      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+.35);
-      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+.4);
+      o.type=d.t; o.frequency.value=s[0];
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gv,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur+.05);
     });
   }catch(e){}
+}
+function playFile(src,fallback){
+  try{ var a=new Audio(src); curAud=a; a.onerror=function(){ if(curAud===a){ curAud=null; synth(fallback||'m1'); } };
+    var pr=a.play(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
+}
+function playSnd(id){
+  stopSnd(); if(id==='sessiz') return;
+  var i;
+  for(i=0;i<usnds.length;i++) if(usnds[i].id===id){ playFile(URL.createObjectURL(usnds[i].blob)); return; }
+  for(i=0;i<FSNDS.length;i++) if(FSNDS[i][0]===id){ playFile(FSNDS[i][2]); return; }
+  synth(id);
 }
 function nFire(title,text,snd){
   playSnd(snd);
@@ -1510,8 +1601,16 @@ function summary(c){ var s=[]; if(c.at.on) s.push('Vaktinde'); if(c.pre.on) s.pu
 function renderSettings(){
   var top=$('stTop'), list=$('stList'), perm=('Notification' in window)?Notification.permission:'yok';
   top.innerHTML='';
-  var r=mk('button','st-row','<i>📍</i><span class="t">Şehirler</span><span class="v"></span>'); r.type='button'; r.lastChild.textContent=here.city||''; r.addEventListener('click',function(){ locate(true); }); top.appendChild(r);
-  var u=mk('button','st-row','<i>🔄</i><span class="t">Vakitleri Güncelle</span>'); u.type='button'; u.addEventListener('click',function(){ save('kuran:vakit',''); loadTimes(); setTimeout(nSchedule,1500); }); top.appendChild(u);
+  var r=mk('button','st-row','<i>📍</i><span class="t">Şehirler</span><span class="v"></span><span class="st-chev">›</span>'); r.type='button'; r.querySelector('.v').textContent=here.city||''; r.addEventListener('click',openCity); top.appendChild(r);
+  var m=mk('div','st-row','<i>🧮</i><span class="t">Hesaplama Yöntemi<span class="st-sub"></span></span><span class="v">Diyanet Takvimi</span>');
+  m.querySelector('.st-sub').textContent=(vk&&vk.src)?'Kaynak: '+vk.src:''; top.appendChild(m);
+  var u=mk('button','st-row','<i>🔄</i><span class="t">Vakitleri Güncelle</span>'); u.type='button';
+  u.addEventListener('click',function(){
+    u.querySelector('.t').textContent='Güncelleniyor…';
+    save('kuran:vakit',''); vk=null;
+    loadTimes(function(ok){ stMsg= ok&&vk ? '✓ '+here.city+' vakitleri güncellendi.' : 'Vakitler alınamadı. İnternet bağlantınızı kontrol edin.'; setTimeout(nSchedule,300); if(!$('st').hidden) renderSettings(); });
+  });
+  top.appendChild(u);
   list.innerHTML=''; list.appendChild(mk('div','st-sec','Vakitler'));
   var card=mk('div','st-card'); list.appendChild(card);
   NOTIF.forEach(function(n,i){
@@ -1520,9 +1619,41 @@ function renderSettings(){
     if(tm){ var s=mk('small',null,''); s.textContent=tm; row.querySelector('.t').appendChild(s); }
     card.appendChild(row);
   });
-  $('stNote').textContent= perm==='denied' ? 'Bildirim izni kapalı. Tarayıcı ayarlarından izin verin.' : 'Bildirimler ve sesler uygulama açıkken çalışır. Telefon kilitliyken ya da uygulama kapalıyken çalması için Android sürümü gerekir.';
+  $('stNote').textContent=(stMsg?stMsg+' ':'')+(perm==='denied' ? 'Bildirim izni kapalı. Tarayıcı ayarlarından izin verin.' : 'Bildirimler ve sesler uygulama açıkken çalışır. Telefon kilitliyken ya da uygulama kapalıyken çalması için Android sürümü gerekir.');
 }
-function openSettings(){ $('st').hidden=false; renderSettings(); }
+/* Şehir seçici */
+var gpsMsg='';
+function openCity(){ $('stc').hidden=false; $('stcQ').value=''; gpsMsg=''; renderCity(''); }
+function closeCity(){ $('stc').hidden=true; renderSettings(); }
+function pickCity(p){
+  stMsg='';
+  if(norm(p[0])==='adana') setLoc({lat:DEF.lat,lon:DEF.lon,city:DEF.city,def:true,sel:true});
+  else setLoc({lat:p[1],lon:p[2],city:p[0],def:false,sel:true});
+  closeCity();
+}
+function renderCity(q){
+  var box=$('stcList'), nq=norm(q); box.innerHTML='';
+  if(!nq){
+    var gc=mk('div','st-card'); box.appendChild(gc);
+    var g=linkRow('🎯','Konumumu Kullan',gpsMsg||(here.sel?'':here.city),function(){
+      gpsMsg='Konum alınıyor…'; renderCity('');
+      locate(true,function(ok){ if(ok){ stMsg=''; closeCity(); } else { gpsMsg='Konum alınamadı'; renderCity(''); } });
+    });
+    gc.appendChild(g); box.appendChild(mk('div','st-sec','İller'));
+  }
+  var card=mk('div','st-card'), n=0; box.appendChild(card);
+  PROV.forEach(function(p){
+    if(nq && norm(p[0]).indexOf(nq)<0) return; n++;
+    var b=mk('button','st-row','<span class="t"></span><span class="st-ok"></span>'); b.type='button'; b.firstChild.textContent=p[0];
+    if(here.sel && norm(here.city)===norm(p[0])) b.lastChild.textContent='✓';
+    b.addEventListener('click',function(){ pickCity(p); });
+    card.appendChild(b);
+  });
+  if(!n){ box.removeChild(card); box.appendChild(mk('p','st-note','Şehir bulunamadı.')); }
+}
+$('stcQ').addEventListener('input',function(){ renderCity(this.value); });
+$('stcBack').addEventListener('click',closeCity);
+function openSettings(){ stMsg=''; $('st').hidden=false; renderSettings(); }
 function openVakit(i){ $('stv').hidden=false; renderVakit(i); }
 function renderVakit(i){
   var n=NOTIF[i], c=ncfg[n[0]], box=$('stvBody'); box.innerHTML=''; $('stvT').textContent=n[1];
@@ -1552,20 +1683,49 @@ function renderVakit(i){
 function openSnd(i,k){ sndCtx={i:i,k:k}; $('sts').hidden=false; renderSnd(); }
 function renderSnd(){
   var c=ncfg[NOTIF[sndCtx.i][0]][sndCtx.k], box=$('stsBody'); box.innerHTML='';
+  function pick(id){ c.snd=id; nSave(); playSnd(id); renderSnd(); }
+  function row(id,name){
+    var b=mk('button','st-row','<span class="t"></span><span class="st-ok"></span>'); b.type='button'; b.firstChild.textContent=name;
+    if(c.snd===id) b.lastChild.textContent='✓';
+    b.addEventListener('click',function(){ pick(id); }); return b;
+  }
   var card=mk('div','st-card'); box.appendChild(card);
-  SNDS.forEach(function(s){
-    var b=mk('button','st-row','<span class="t"></span><span class="st-ok"></span>'); b.type='button'; b.firstChild.textContent=s[1];
-    if(c.snd===s[0]) b.lastChild.textContent='✓';
-    b.addEventListener('click',function(){ c.snd=s[0]; nSave(); playSnd(s[0]); renderSnd(); });
-    card.appendChild(b);
+  SNDS.forEach(function(s){ card.appendChild(row(s[0],s[1])); });
+  var fl=FSNDS.filter(function(f){ return fOk[f[0]]; });
+  if(fl.length){ box.appendChild(mk('div','st-sec','Ezan ve Salâ')); var fc=mk('div','st-card'); box.appendChild(fc); fl.forEach(function(f){ fc.appendChild(row(f[0],f[1])); }); }
+  box.appendChild(mk('div','st-sec','Kendi Seslerim')); var uc=mk('div','st-card'); box.appendChild(uc);
+  usnds.forEach(function(u){
+    var r=mk('div','st-row',''), b=mk('button','st-pick','<span class="t"></span><span class="st-ok"></span>'); b.type='button'; b.firstChild.textContent=u.name;
+    if(c.snd===u.id) b.lastChild.textContent='✓';
+    b.addEventListener('click',function(){ pick(u.id); });
+    var d=mk('button','st-del','✕'); d.type='button'; d.setAttribute('aria-label',u.name+' sesini sil');
+    d.addEventListener('click',function(){
+      if(!confirm('“'+u.name+'” silinsin mi?')) return;
+      uDel(u.id).then(function(){
+        usnds=usnds.filter(function(x){ return x.id!==u.id; });
+        NOTIF.forEach(function(n){ ['at','pre'].forEach(function(k){ if(ncfg[n[0]][k].snd===u.id) ncfg[n[0]][k].snd='m1'; }); });
+        stopSnd(); nSave(); renderSnd();
+      });
+    });
+    r.appendChild(b); r.appendChild(d); uc.appendChild(r);
   });
-  box.appendChild(mk('p','st-note','Ezan sesi için ses dosyaları sonradan eklenecek.'));
+  var add=mk('button','st-row','<i>＋</i><span class="t">Telefondan Ses Ekle</span>'); add.type='button';
+  add.addEventListener('click',function(){ $('sndFile').click(); }); uc.appendChild(add);
+  box.appendChild(mk('p','st-note','Kısa ezan, salâ, tekbir ya da istediğiniz bir melodiyi (mp3, m4a, wav) telefondan seçip ekleyebilirsiniz. Kısa ezan için 20–40 saniyelik kayıtlar uygundur (en fazla 12 MB).'));
 }
+$('sndFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0]; this.value=''; if(!f||!sndCtx) return;
+  if(f.size>12*1048576){ alert('Dosya çok büyük (en fazla 12 MB).'); return; }
+  var o={id:'u:'+Date.now().toString(36), name:f.name.replace(/\.[^.]+$/,'').slice(0,40)||'Ses', blob:f};
+  uPut(o).then(function(){
+    usnds.push(o); ncfg[NOTIF[sndCtx.i][0]][sndCtx.k].snd=o.id; nSave(); playSnd(o.id); renderSnd();
+  }).catch(function(){ alert('Ses kaydedilemedi.'); });
+});
 $('hSet').addEventListener('click',openSettings);
 $('stBack').addEventListener('click',function(){ $('st').hidden=true; });
 $('stvBack').addEventListener('click',function(){ $('stv').hidden=true; renderSettings(); });
-$('stsBack').addEventListener('click',function(){ $('sts').hidden=true; renderVakit(sndCtx.i); });
-var _paintHome=paintHome; paintHome=function(){ _paintHome(); nSchedule(); };
+$('stsBack').addEventListener('click',function(){ stopSnd(); $('sts').hidden=true; renderVakit(sndCtx.i); });
+var _paintHome=paintHome; paintHome=function(){ _paintHome(); nSchedule(); if(!$('st').hidden) renderSettings(); };
 
 /* ---------- Kıble Pusulası ---------- */
 var KAABA={lat:21.422487,lon:39.826206};
@@ -1684,7 +1844,7 @@ function qWake(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen
 function openQibla(){
   qb.on=true; qb.has=false; qb.ok=false; qb.acc=null; qb.lk='';
   qBuild(); qLayout(); qMsg('');
-  if(here.def) qMsg('Konum alınamadı, Adana esas alındı. Şehir adına dokunarak konumu yenileyebilirsiniz.');
+  if(here.def&&!here.sel) qMsg('Konum alınamadı, Adana esas alındı. Şehir adına dokunarak konumu yenileyebilirsiniz.');
   $('qb').hidden=false; $('qb').scrollTop=0; $('qb').classList.remove('ok');
   qStart(); qWake();
   cancelAnimationFrame(qb.raf); qb.raf=requestAnimationFrame(qFrame);

@@ -303,6 +303,41 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 
 @media (max-width:480px){.nav .t{display:none}.nav{padding:0 14px}.where-name{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.loadbar::before{animation:none;width:100%;opacity:.6}}
+
+/* Kıble Pusulası */
+.qb[hidden]{display:none}
+.qb{position:fixed;inset:0;z-index:76;background:var(--bg);color:var(--text);overflow:auto;overscroll-behavior:contain;
+  padding:calc(var(--st) + 6px) calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);--ok:#2ee6c5;--mark:#ff4d3d;
+  display:flex;flex-direction:column}
+.qb-in{width:100%;max-width:520px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}
+.qb-top{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:52px}
+.qb-top h1{margin:0;text-align:center;font-family:var(--serif);font-size:21px;font-weight:600}
+.qb-city{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 auto;min-height:36px;padding:0 12px;color:var(--muted);font-size:15px}
+.qb-city svg{width:15px;height:15px;color:#2aa8e0}
+.qb-dial{position:relative;width:min(100%,56dvh);margin:6px auto 0;flex:none}
+.qb-dial svg{display:block;width:100%;height:auto;overflow:visible}
+.qb-dial text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--text);text-anchor:middle;dominant-baseline:central}
+.qb-dial .num{font-size:15px;fill:var(--muted)}
+.qb-dial .car{font-size:23px;font-weight:700}
+.qb-dial .car.n{fill:var(--mark)}
+.qb-dial .tk{stroke:#6f838d;stroke-width:1.6;stroke-linecap:round}
+.qb-dial .tk.m{stroke:#9db0b9}
+.qb-dial .qm{stroke:var(--mark);stroke-width:5;stroke-linecap:round}
+.qb-dial .pt{stroke:var(--mark);stroke-width:5;stroke-linecap:round}
+.qb-dial .cd{font-size:18px;fill:var(--text)}
+.qb.ok .qm,.qb.ok .pt{stroke:var(--ok)}
+.qb.ok .cd,.qb.ok .cring{stroke:var(--ok);fill:var(--ok)}
+.qb .cring{fill:none;stroke:var(--ok);stroke-width:3}
+.qb .carr{fill:none;stroke:var(--ok);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.qb-deg{margin:6px 0 0;text-align:center;font-size:clamp(64px,19vw,92px);line-height:1;font-weight:200;font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.qb-deg sup{font-size:.5em;vertical-align:top;position:relative;top:.06em;margin-left:2px}
+.qb.ok .qb-deg{color:var(--ok)}
+.qb-info{margin:14px 0 0;text-align:center;font-size:17px;line-height:1.5}
+.qb-info b{font-weight:600}
+.qb-msg{margin:10px auto 0;max-width:34ch;text-align:center;color:var(--muted);font-size:14px;min-height:1.4em}
+.qb-msg .btn{margin-top:10px}
+.qb-msg[hidden]{display:none}
+@media (max-height:700px){.qb-dial{width:min(100%,46dvh)}.qb-deg{font-size:56px}.qb-info{margin-top:6px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -329,6 +364,16 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
         <path d="M32 14v38"/><path d="M14 20c5 0 9 1 13 3M14 28c5 0 9 1 13 3M14 36c5 0 9 1 13 3M50 20c-5 0-9 1-13 3M50 28c-5 0-9 1-13 3M50 36c-5 0-9 1-13 3" stroke-width="1.6"/>
       </svg>
       <div><b>Kur’ân-ı Kerîm</b><span>Mushaf sayfalarını aç</span></div>
+    </button>
+    <button class="h-book" id="hQibla" type="button" aria-label="Kıble Pusulası’nı aç">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#dcb56c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="32" cy="32" r="26" stroke-width="1.6" stroke-dasharray="2 5"/>
+        <path d="M32 6v6" stroke="#ff4d3d" stroke-width="3.2"/>
+        <path d="M20 26l12-5 12 5v14l-12 5-12-5z" fill="#0d1a22"/>
+        <path d="M20 26l12 5 12-5M32 31v14"/>
+        <path d="M20 33l12 5 12-5" stroke-width="1.6"/>
+      </svg>
+      <div><b>Kıble Pusulası</b><span>Kâbe yönünü bul</span></div>
     </button>
     <div id="hFeeds"></div>
   </div>
@@ -414,6 +459,21 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
     </div>
     <h1 id="dTitle">Dini Günler</h1>
     <div id="dList"></div>
+  </div>
+</section>
+
+<section class="qb" id="qb" hidden role="dialog" aria-modal="true" aria-label="Kıble Pusulası">
+  <div class="qb-in">
+    <div class="qb-top">
+      <button class="sv-ico" id="qBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1>Kıble Pusulası</h1>
+      <span></span>
+    </div>
+    <button class="qb-city" id="qCity" type="button" aria-label="Konumu yenile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.100 7-11.500A7 7 0 0 0 5 9.500C5 14.900 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span id="qCityN"></span></button>
+    <div class="qb-dial" id="qDialBox"></div>
+    <div class="qb-deg" id="qDeg" aria-live="off">--<sup>°</sup></div>
+    <div class="qb-info"><div>Kıble Açısı : <b id="qAng">--</b></div><div>Uzaklık : <b id="qDist">--</b></div></div>
+    <div class="qb-msg" id="qMsg" aria-live="polite" hidden></div>
   </div>
 </section>
 
@@ -1152,6 +1212,139 @@ function showHome(){
 function hideHome(){ home.hidden=true; clearInterval(vkTimer); }
 $('hBook').addEventListener('click',function(){ hideHome(); relayout(true); });
 $('btnHome').addEventListener('click',function(){ stopAudio(); closeResults(); showHome(); });
+
+/* ---------- Kıble Pusulası ---------- */
+var KAABA={lat:21.422487,lon:39.826206};
+var qb={on:false,target:0,disp:0,has:false,acc:null,raf:0,ok:false,listening:false,timer:0,wl:null,built:false,lk:'',q:0,labs:[]};
+var NS='http://www.w3.org/2000/svg';
+function qEl(n,a,p){ var e=document.createElementNS(NS,n); for(var k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; }
+function qCalc(){
+  var r=Math.PI/180, f1=here.lat*r, f2=KAABA.lat*r, dl=(KAABA.lon-here.lon)*r;
+  var y=Math.sin(dl)*Math.cos(f2), x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+  var b=(Math.atan2(y,x)/r+360)%360;
+  var a=Math.sin((f2-f1)/2)*Math.sin((f2-f1)/2)+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return {b:b,d:6371.0088*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a))};
+}
+function qBuild(){
+  if(qb.built) return; qb.built=true;
+  var svg=qEl('svg',{viewBox:'0 -34 360 394','aria-hidden':'true'}), i;
+  qEl('line',{x1:180,y1:-30,x2:180,y2:-8,'class':'pt',id:'qPt'},svg);
+  var dial=qEl('g',{id:'qDial'},svg); qb.dial=dial;
+  for(i=0;i<360;i+=5){
+    var M=i%30===0, m=i%15===0, len=M?16:(m?12:8), a=i*Math.PI/180, s=Math.sin(a), c=-Math.cos(a);
+    qEl('line',{x1:180+s*176,y1:180+c*176,x2:180+s*(176-len),y2:180+c*(176-len),'class':'tk'+(m?' m':'')},dial);
+  }
+  var CAR={0:'N',90:'E',180:'S',270:'W'};
+  for(i=0;i<360;i+=30){
+    var a2=i*Math.PI/180, x=180+Math.sin(a2)*146, y=180-Math.cos(a2)*146, car=CAR[i]!==undefined;
+    var t=qEl('text',{x:x,y:y,'class':car?'car'+(i===0?' n':''):'num'},dial); t.textContent=car?CAR[i]:String(i);
+    qb.labs.push(t);
+  }
+  qb.qm=qEl('line',{'class':'qm'},dial);
+  var k=qEl('g',{},dial); qb.kaaba=k;
+  qEl('circle',{r:21,fill:'#ece7da'},k);
+  var g=qEl('g',{transform:'translate(-14 -14)',fill:'none','stroke-linejoin':'round','stroke-linecap':'round'},k);
+  qEl('path',{d:'M4 9l10-4 10 4v12l-10 4L4 21z',stroke:'#3b2f1e','stroke-width':1.5},g);
+  qEl('path',{d:'M4 9l10 4 10-4M14 13v12',stroke:'#3b2f1e','stroke-width':1.5},g);
+  qEl('path',{d:'M4 15l10 4 10-4',stroke:'#b88a2a','stroke-width':1.8},g);
+  var c=qEl('g',{},svg);
+  qb.ring=qEl('circle',{cx:180,cy:168,r:36,'class':'cring'},c);
+  qb.aL=qEl('path',{d:'M198 168H162M174 154l-14 14 14 14','class':'carr'},c);
+  qb.aR=qEl('path',{d:'M162 168H198M186 154l14 14-14 14','class':'carr'},c);
+  qb.aK=qEl('path',{d:'M164 169l11 11 22-24','class':'carr'},c);
+  qb.cd=qEl('text',{x:180,y:236,'class':'cd'},svg);
+  $('qDialBox').appendChild(svg);
+}
+function qLayout(){
+  var q=qCalc(); qb.q=q.b;
+  var a=q.b*Math.PI/180, s=Math.sin(a), c=-Math.cos(a);
+  qb.qm.setAttribute('x1',180+s*176); qb.qm.setAttribute('y1',180+c*176);
+  qb.qm.setAttribute('x2',180+s*150); qb.qm.setAttribute('y2',180+c*150);
+  qb.kx=180+s*104; qb.ky=180+c*104;
+  $('qAng').textContent=Math.round(q.b)+'°';
+  $('qDist').textContent=q.d.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' km';
+  $('qCityN').textContent=here.city; qb.lk=locKey();
+}
+function qMsg(h,btn){
+  var m=$('qMsg'); if(!h){ m.hidden=true; m.textContent=''; return; }
+  m.hidden=false; m.textContent=h;
+  if(btn){ var b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent=btn.t; b.addEventListener('click',btn.f); m.appendChild(document.createElement('br')); m.appendChild(b); }
+}
+function qHeading(e){
+  var so=0; try{ so=(screen.orientation&&screen.orientation.angle)||0; }catch(x){}
+  if(typeof e.webkitCompassHeading==='number' && !isNaN(e.webkitCompassHeading)){ qb.acc=e.webkitCompassAccuracy; return (e.webkitCompassHeading+so+360)%360; }
+  if((e.absolute===true||e.type==='deviceorientationabsolute') && e.alpha!=null){ return (360-e.alpha+so+720)%360; }
+  return null;
+}
+function qOnOri(e){
+  if(!qb.on) return; var h=qHeading(e); if(h===null) return;
+  if(!qb.has){ qb.has=true; qb.disp=h; clearTimeout(qb.timer); qb.timer=0; qMsg(''); }
+  qb.target=h;
+}
+function qListen(){
+  if(qb.listening) return; qb.listening=true;
+  window.addEventListener('deviceorientationabsolute',qOnOri,true);
+  window.addEventListener('deviceorientation',qOnOri,true);
+  clearTimeout(qb.timer);
+  qb.timer=setTimeout(function(){
+    if(qb.has||!qb.on) return;
+    qMsg('Bu cihazdan pusula verisi alınamıyor. Kıble, kuzeyden saat yönünde '+Math.round(qb.q)+'° yönündedir; elinizdeki pusulayla bu açıya dönebilirsiniz.');
+  },3000);
+}
+function qUnlisten(){
+  window.removeEventListener('deviceorientationabsolute',qOnOri,true);
+  window.removeEventListener('deviceorientation',qOnOri,true);
+  qb.listening=false; clearTimeout(qb.timer); qb.timer=0;
+}
+function qStart(){
+  var D=window.DeviceOrientationEvent;
+  if(D && typeof D.requestPermission==='function'){
+    D.requestPermission().then(function(r){
+      if(r==='granted'){ qMsg(''); qListen(); }
+      else qMsg('Pusula için hareket ve yön erişimi gerekli. Ayarlar > Safari > Hareket ve Yön Erişimi seçeneğini açın.',{t:'Tekrar dene',f:qStart});
+    }).catch(function(){ qMsg('Pusula izni alınamadı.',{t:'Tekrar dene',f:qStart}); });
+  } else qListen();
+}
+function qFrame(){
+  if(!qb.on) return;
+  qb.raf=requestAnimationFrame(qFrame);
+  if(qb.lk!==locKey()) qLayout();
+  var d=((qb.target-qb.disp+540)%360)-180;
+  if(qb.has) qb.disp=(qb.disp+d*0.2+360)%360;
+  var h=qb.has?qb.disp:0;
+  qb.dial.setAttribute('transform','rotate('+(-h).toFixed(2)+' 180 180)');
+  qb.labs.forEach(function(t){ t.setAttribute('transform','rotate('+h.toFixed(2)+' '+t.getAttribute('x')+' '+t.getAttribute('y')+')'); });
+  qb.kaaba.setAttribute('transform','translate('+qb.kx.toFixed(2)+' '+qb.ky.toFixed(2)+') rotate('+h.toFixed(2)+')');
+  var diff=((qb.q-h+540)%360)-180, ok=qb.has && Math.abs(diff)<=3;
+  if(ok!==qb.ok){ qb.ok=ok; $('qb').classList.toggle('ok',ok); if(ok&&navigator.vibrate){ try{ navigator.vibrate(30); }catch(e){} } }
+  qb.aL.style.display=(qb.has&&!ok&&diff<0)?'':'none';
+  qb.aR.style.display=(qb.has&&!ok&&diff>0)?'':'none';
+  qb.aK.style.display=ok?'':'none';
+  qb.ring.style.display=qb.has?'':'none';
+  qb.cd.textContent=!qb.has?'Pusula bekleniyor…':(ok?'Kıble Yönündesiniz':(diff<0?'Sola Dön':'Sağa Dön'));
+  $('qDeg').innerHTML=(qb.has?Math.round(h)%360:'--')+'<sup>°</sup>';
+  if(qb.has && qb.acc!=null && (qb.acc<0||qb.acc>25)){ if($('qMsg').hidden) qMsg('Pusula hassasiyeti düşük. Telefonu havada 8 çizer gibi hareket ettirin.'); }
+  else if(qb.has && !$('qMsg').hidden && $('qMsg').textContent.indexOf('hassasiyeti')>-1) qMsg('');
+}
+function qWake(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ qb.wl=l; }).catch(function(){}); }catch(e){} }
+function openQibla(){
+  qb.on=true; qb.has=false; qb.ok=false; qb.acc=null; qb.lk='';
+  qBuild(); qLayout(); qMsg('');
+  if(here.def) qMsg('Konum alınamadı, Adana esas alındı. Şehir adına dokunarak konumu yenileyebilirsiniz.');
+  $('qb').hidden=false; $('qb').scrollTop=0; $('qb').classList.remove('ok');
+  qStart(); qWake();
+  cancelAnimationFrame(qb.raf); qb.raf=requestAnimationFrame(qFrame);
+}
+function closeQibla(){
+  qb.on=false; cancelAnimationFrame(qb.raf); qUnlisten();
+  try{ if(qb.wl){ qb.wl.release(); qb.wl=null; } }catch(e){}
+  $('qb').hidden=true;
+}
+$('hQibla').addEventListener('click',openQibla);
+$('qBack').addEventListener('click',closeQibla);
+$('qCity').addEventListener('click',function(){ locate(true); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&qb.on) closeQibla(); });
+document.addEventListener('visibilitychange',function(){ if(qb.on&&!document.hidden&&!qb.wl) qWake(); });
 
 /* ---------- Sesli okuma ---------- */
 var AUDIO_BASE='https://www.karekodkuran.com/a/';

@@ -178,11 +178,48 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 .sv-ar-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .sv-ar-btn[hidden]{display:none}
 
+
+/* Hicri takvim kartı ve dini günler */
+.hc{position:relative;overflow:hidden;min-height:268px;cursor:pointer;text-align:center;padding:18px 16px 20px}
+.hc .hc-t{position:relative;z-index:1;text-align:left;font-size:24px}
+.hc .hc-sky{position:absolute;inset:0;pointer-events:none}
+.hc .hc-sky i{position:absolute;border-radius:50%;background:#bdbdc4}
+.hc .hc-moon{position:relative;z-index:1;display:block;width:112px;height:112px;margin:14px auto 22px}
+.hc .hc-n{position:relative;z-index:1;font-size:21px;color:#e2e2e6}
+.hc .hc-l{position:relative;z-index:1;margin-top:8px;font-size:19px;color:#e2e2e6}
+.dini[hidden]{display:none}
+.dini{position:fixed;inset:0;z-index:75;background:#000;overflow:auto;overscroll-behavior:contain;
+  padding:calc(var(--st) + 8px) calc(var(--sr) + 14px) calc(var(--sb) + 28px) calc(var(--sl) + 14px)}
+.dini-in{max-width:560px;margin:0 auto}
+.dini-top{display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.dini-top .sv-ico svg{width:26px;height:26px}
+.d-yr{display:flex;gap:4px}
+.dini h1{margin:6px 4px 6px;font-size:36px;font-weight:700}
+.d-month{margin:30px 8px 12px;font-size:28px;font-weight:400;color:#a3a3a8}
+.d-card{background:#1c1c1e;border-radius:22px;overflow:hidden}
+.d-row{display:block;width:100%;text-align:left;border-top:1px solid #2c2c2e;margin-left:0}
+.d-row:first-child{border-top:0}
+.d-main{display:grid;grid-template-columns:104px minmax(0,1fr) 26px;align-items:center;padding:14px 12px 14px 4px}
+.d-date{display:block;text-align:center;color:#a1a1a6;font-size:19px;line-height:1.25}
+.d-date b{display:block;font-size:40px;line-height:1.05;color:#8e8e93}
+.d-body{display:flex;flex-direction:column;justify-content:center;min-height:84px;padding-left:16px;border-left:2px dotted #48484a}
+.d-name{font-size:22px;font-weight:600;color:#9a63bd}
+.d-h{margin-top:6px;font-size:19px;color:#c7c7cc}
+.d-left{margin-top:4px;font-size:15px;color:var(--accent)}
+.d-chev{width:20px;height:20px;color:#8e8e93;transition:transform .15s}
+.d-row[aria-expanded="true"] .d-chev{transform:rotate(90deg)}
+.d-info{display:none;padding:0 20px 18px;color:#c7c7cc;font-size:16px;line-height:1.5}
+.d-row[aria-expanded="true"] .d-info{display:block}
+.d-row.past .d-name{color:#6d5a7c}.d-row.past .d-date b{color:#5b5b60}
+.d-row.next .d-name{color:#c28df0}
+.d-msg{margin:40px 8px;color:#a1a1a6;font-size:17px;text-align:center}
+.d-msg .btn{margin-top:14px}
+
 /* Sesli okuma */
 .play{grid-column:2;grid-row:2;justify-self:center;margin-top:5px;height:26px;padding:0 12px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:13px;line-height:1;white-space:nowrap}
 .play svg{width:14px;height:14px;flex:none}
-#prev{grid-column:1;grid-row:1/3;align-self:center}
-#next{grid-column:3;grid-row:1/3;align-self:center}
+#prev{grid-column:1;grid-row:1/4;align-self:center}
+#next{grid-column:3;grid-row:1/4;align-self:center}
 .where{grid-column:2;grid-row:1}
 .play .i-pause,.play .i-spin{display:none}
 .play[data-s="playing"] .i-play,.play[data-s="loading"] .i-play{display:none}
@@ -191,6 +228,12 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 .play[data-s="error"]{background:#7a3b3b;color:#fff}
 .play:active{filter:brightness(1.15)}
 .play[hidden]{display:none}
+.seekrow{grid-column:2;grid-row:3;display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.seekrow[hidden]{display:none}
+.seekrow span{flex:none;min-width:2.8em}
+.seekrow span:first-child{text-align:right}
+#seek{flex:1;min-width:0;height:24px;margin:0;accent-color:var(--accent)}
+#seek:disabled{opacity:.45}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.play .i-spin{animation:none}}
 
@@ -312,6 +355,7 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
       <svg class="i-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
       <span class="lbl">Sayfayı dinle</span>
     </button>
+    <div class="seekrow" id="seekrow"><span id="tcur">0:00</span><input type="range" id="seek" min="0" max="1000" step="1" value="0" disabled aria-label="Ses konumu"><span id="tdur">0:00</span></div>
   </footer>
 </div>
 
@@ -335,6 +379,20 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
     <div class="sv-app"><div><span class="sv-logo"><svg viewBox="0 0 64 64" fill="none" stroke="#dcb56c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M32 14c-6-4-14-5-24-4v38c10-1 18 0 24 4 6-4 14-5 24-4V10c-10-1-18 0-24 4z"/><path d="M32 14v38"/></svg></span>Kur’ân-ı Kerîm</div><button class="sv-ar-btn" id="svArBtn" type="button" aria-pressed="false">Arapça</button></div>
   </div>
 </div>
+
+<section class="dini" id="dini" hidden role="dialog" aria-modal="true" aria-label="Dini günler">
+  <div class="dini-in">
+    <div class="dini-top">
+      <button class="sv-ico" id="dBack" type="button" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div class="d-yr">
+        <button class="sv-ico" id="dPrev" type="button" aria-label="Önceki yıl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button class="sv-ico" id="dNext" type="button" aria-label="Sonraki yıl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <h1 id="dTitle">Dini Günler</h1>
+    <div id="dList"></div>
+  </div>
+</section>
 
 <div class="menu" id="menu" hidden>
   <div class="scrim" data-close></div>
@@ -523,7 +581,7 @@ function updateUI(){
   $('where').textContent=label(g);
   pg.value=g;
   $('prev').disabled=g<=0; $('next').disabled=g>=MAX;
-  playBtn.hidden=g>LAST;
+  playBtn.hidden=g>LAST; $('seekrow').hidden=g>LAST;
   var c=cuzOf(g);
   Array.prototype.forEach.call($('cuzGrid').children,function(b){ b.setAttribute('aria-current', String(+b.dataset.c===c)); });
   var cur=0; S.forEach(function(s){ if(s.g<=g) cur=s.i; });
@@ -593,7 +651,7 @@ document.addEventListener('click',function(e){ if(!results.hidden && !e.target.c
 
 
 /* ---------- Günlük içerik: hikâyeler ve vaktin kartları ---------- */
-var feed={ar:read('kuran:ar')==='1',vk:0,vkey:null};
+var feed={ar:getJSON('kuran:ar2')||{},vk:0,vkey:null};
 var SK=['ayet','hadis','soz','dua'];
 var STITLE={ayet:'Günün Ayeti',hadis:'Günün Hadisi',soz:'Günün Özlü Sözü',dua:'Günün Duası'};
 function dayNum(){ var n=new Date(); return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5); }
@@ -636,9 +694,9 @@ function getContent(kind,mode){
     return l[i];
   });
 }
-function shareItem(title,o){
+function shareItem(title,o,kind){
   if(!o) return;
-  var txt=title+' ('+o.k+')\n\n'+o.t+(feed.ar&&o.ar?'\n\n'+o.ar:'');
+  var txt=title+' ('+o.k+')\n\n'+o.t+(feed.ar[kind]&&o.ar?'\n\n'+o.ar:'');
   if(navigator.share){ navigator.share({text:txt}).catch(function(){}); }
   else if(navigator.clipboard){ navigator.clipboard.writeText(txt); }
 }
@@ -658,8 +716,8 @@ CARDS.forEach(function(c){
   c.el=a; c.sub=a.querySelector('.f-sub'); c.txt=a.querySelector('.f-text'); c.ar=a.querySelector('.f-ar');
   c.btn=a.querySelector('.f-arb'); c.sh=a.querySelector('.f-sh'); c.req=0; c.cur=null;
   a.querySelector('.f-title').textContent=c.title;
-  c.btn.addEventListener('click',function(){ setAr(!feed.ar); });
-  c.sh.addEventListener('click',function(){ shareItem(c.title,c.cur); });
+  c.btn.addEventListener('click',function(){ setAr(c.k,!feed.ar[c.k]); });
+  c.sh.addEventListener('click',function(){ shareItem(c.title,c.cur,c.k); });
 });
 function paintCard(c,o,err){
   c.cur=o||null;
@@ -673,10 +731,11 @@ function loadCard(c){
     .catch(function(){ if(my===c.req) paintCard(c,null,'İçerik alınamadı. İnternet bağlantınızı kontrol edin.'); });
 }
 function refreshCards(){ feed.vkey=dayNum()+':'+feed.vk; CARDS.forEach(loadCard); }
-function setAr(v){ feed.ar=v; save('kuran:ar',v?1:0); applyAr(); }
+function setAr(kind,v){ feed.ar[kind]=v; save('kuran:ar2',JSON.stringify(feed.ar)); applyAr(); }
 function applyAr(){
-  CARDS.forEach(function(c){ c.ar.hidden=!(feed.ar&&c.cur&&c.cur.ar); c.btn.setAttribute('aria-pressed',String(feed.ar)); });
-  var o=sv.cur; $('svAr').hidden=!(feed.ar&&o&&o.ar); $('svArBtn').setAttribute('aria-pressed',String(feed.ar)); $('svArBtn').hidden=!(o&&o.ar);
+  CARDS.forEach(function(c){ var on=!!feed.ar[c.k]; c.ar.hidden=!(on&&c.cur&&c.cur.ar); c.btn.setAttribute('aria-pressed',String(on)); });
+  var k=SK[sv.i], o=sv.cur, on=!!feed.ar[k];
+  $('svAr').hidden=!(on&&o&&o.ar); $('svArBtn').setAttribute('aria-pressed',String(on)); $('svArBtn').hidden=!(o&&o.ar);
 }
 setTimeout(function(){ if(feed.vkey===null) refreshCards(); },2500);   /* vakitler gelmezse de içerik görünsün */
 
@@ -714,14 +773,154 @@ $('svFill').addEventListener('animationend',nextStory);
   el.addEventListener('pointercancel',function(){ $('sv').classList.remove('paused'); });
 });
 $('svBack').addEventListener('click',closeStory);
-$('svShare').addEventListener('click',function(){ shareItem(STITLE[SK[sv.i]],sv.cur); });
-$('svArBtn').addEventListener('click',function(){ setAr(!feed.ar); });
+$('svShare').addEventListener('click',function(){ shareItem(STITLE[SK[sv.i]],sv.cur,SK[sv.i]); });
+$('svArBtn').addEventListener('click',function(){ var k=SK[sv.i]; setAr(k,!feed.ar[k]); });
 Array.prototype.forEach.call($('hStories').children,function(b){ b.addEventListener('click',function(){ openStory(+b.dataset.i); }); });
 document.addEventListener('keydown',function(e){
   if($('sv').hidden) return;
   if(e.key==='Escape') closeStory(); else if(e.key==='ArrowRight') nextStory(); else if(e.key==='ArrowLeft') prevStory();
 });
 markSeen();
+
+
+/* ---------- Hicri takvim ve dini günler ---------- */
+var HMON=['Muharrem','Safer','Rebiülevvel','Rebiülahir','Cemaziyelevvel','Cemaziyelahir','Recep','Şaban','Ramazan','Şevval','Zilkade','Zilhicce'];
+/* m: hicri ay, d: hicri gün, off: -1 ise liste tarihi o günün bir gün öncesi (kandil geceleri ve arefeler gün öncesinden başlar) */
+var DEV=[
+ {n:'Regaib Kandili',reg:1,i:'Recep ayının ilk Cuma gecesidir. Üç ayların ilk kandilidir; bu gece dua ve ibadetle geçirilir.'},
+ {n:'Üç Aylar Başlangıcı',m:7,d:1,i:'Recep, Şaban ve Ramazan aylarından oluşan, rahmet ve mağfiret ayları olarak anılan üç ayların başlangıcıdır.'},
+ {n:'Miraç Kandili',m:7,d:27,off:-1,i:'Peygamberimiz’in Mescid-i Haram’dan Mescid-i Aksâ’ya, oradan da yüce katına yükseltildiği gecedir. Recep ayının 27. gecesidir.'},
+ {n:'Berat Kandili',m:8,d:15,off:-1,i:'Şaban ayının 15. gecesidir. Af, bağışlanma ve rahmet gecesi olarak kabul edilir.'},
+ {n:'Ramazan’ın İlk Günü',m:9,d:1,i:'Oruç ayı Ramazan’ın ilk günüdür. Sahurla başlayan oruç iftarla açılır.'},
+ {n:'Kadir Gecesi',m:9,d:27,off:-1,i:'Kur’ân-ı Kerîm’in indirilmeye başlandığı, bin aydan daha hayırlı olduğu bildirilen gecedir. Ramazan’ın 27. gecesi olarak kabul edilir.'},
+ {n:'Ramazan Bayramı Arefesi',m:10,d:1,off:-1,i:'Ramazan Bayramı’ndan önceki gündür.'},
+ {n:'Ramazan Bayramı',m:10,d:1,i:'Ramazan orucunun ardından gelen üç günlük bayramdır. Bayram namazı kılınır, fitre bayram namazından önce verilir.'},
+ {n:'Kurban Bayramı Arefesi',m:12,d:9,i:'Kurban Bayramı’ndan önceki gündür.'},
+ {n:'Kurban Bayramı',m:12,d:10,i:'Zilhicce’nin 10. günü başlayan dört günlük bayramdır. Kurban ibadeti bu günlerde yerine getirilir.'},
+ {n:'Hicri Yılbaşı',m:1,d:1,i:'Peygamberimiz’in Mekke’den Medine’ye hicretini başlangıç alan Hicri takvimin ilk günüdür (1 Muharrem).'},
+ {n:'Aşure Günü',m:1,d:10,i:'Muharrem ayının 10. günüdür. Bu günde oruç tutmak müstehaptır; aşure pişirip dağıtma geleneği vardır.'},
+ {n:'Mevlid Kandili',m:3,d:12,off:-1,i:'Peygamberimiz’in dünyayı şereflendirdiği gecedir. Rebiülevvel ayının 12. gecesidir.'}
+];
+function isoOf(y,m,d){ return y+'-'+pad2(m)+'-'+pad2(d); }
+function dow(iso){ var a=iso.split('-'); return new Date(+a[0],+a[1]-1,+a[2]).getDay(); }
+function fetchCal(m,y){
+  return fetchJSON('https://api.aladhan.com/v1/gToHCalendar/'+m+'/'+y+'?calendarMethod=DIYANET').then(function(j){
+    if(!j||!j.data||!j.data.length) throw 0;
+    return j.data.map(function(it){
+      var g=it.gregorian||(it.date&&it.date.gregorian), h=it.hijri||(it.date&&it.date.hijri), a=g.date.split('-');
+      return {iso:a[2]+'-'+a[1]+'-'+a[0], d:+h.day, m:+h.month.number, y:+h.year};
+    });
+  });
+}
+function buildEvents(days,Y){
+  days.sort(function(a,b){ return a.iso<b.iso?-1:a.iso>b.iso?1:0; });
+  var out=[];
+  function add(e,idx){
+    var day=days[idx]; if(!day||day.iso.slice(0,4)!==String(Y)) return;
+    out.push({n:e.n,iso:day.iso,h:day.d+' '+HMON[day.m-1]+' '+day.y,i:e.i});
+  }
+  DEV.forEach(function(e){
+    days.forEach(function(x,idx){
+      if(e.reg){
+        if(x.m===7&&x.d===1){ var j=idx; while(j<days.length&&dow(days[j].iso)!==5) j++; add(e,j-1); }   /* Recep'in ilk Cuma'sının önceki günü */
+      }else if(x.m===e.m&&x.d===e.d){ add(e,idx+(e.off||0)); }
+    });
+  });
+  out.sort(function(a,b){ return a.iso<b.iso?-1:a.iso>b.iso?1:0; });
+  return out;
+}
+var diniMem={};
+function getDini(Y){
+  if(diniMem[Y]) return diniMem[Y];
+  var ck='kuran:dini:'+Y, c=getJSON(ck), fresh=c&&c.v===1&&c.ev&&c.ev.length&&(Date.now()-c.t<30*864e5);
+  var pr;
+  if(fresh){ pr=Promise.resolve(c.ev); }
+  else{
+    var jobs=[]; for(var m=1;m<=12;m++) jobs.push(fetchCal(m,Y)); jobs.push(fetchCal(1,Y+1));
+    pr=Promise.all(jobs).then(function(a){
+      var days=[].concat.apply([],a); if(days.length<360) throw 0;
+      var ev=buildEvents(days,Y); if(!ev.length) throw 0;
+      save(ck,JSON.stringify({v:1,t:Date.now(),ev:ev})); return ev;
+    }).catch(function(){ if(c&&c.ev&&c.ev.length) return c.ev; throw 0; });
+  }
+  diniMem[Y]=pr; pr.catch(function(){ delete diniMem[Y]; });
+  return pr;
+}
+function todayIso(){ return ymd(new Date()); }
+function daysLeft(iso){
+  var a=iso.split('-'), n=new Date();
+  return Math.round((Date.UTC(+a[0],+a[1]-1,+a[2])-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+}
+function trDate(iso,opt){ var a=iso.split('-'); return new Date(+a[0],+a[1]-1,+a[2]).toLocaleDateString('tr-TR',opt); }
+function leftText(n){ return n<0?'':(n===0?'Bugün':(n===1?'Yarın':n+' gün kaldı')); }
+
+/* Ay evresi: bilinen yeni ay (6 Ocak 2000 18:14 UTC) ve 29,53059 günlük döngüden hesaplanır */
+function moonSVG(){
+  var jd=Date.now()/864e5+2440587.5, p=(((jd-2451550.1)/29.530588853)%1+1)%1;
+  var R=50,cx=55,cy=55,c=Math.cos(2*Math.PI*p),rx=(Math.abs(c)*R).toFixed(2),waxing=p<0.5,sw=waxing?(c>0?0:1):(c>0?1:0);
+  var d='M'+cx+' '+(cy-R)+' A'+R+' '+R+' 0 0 '+(waxing?1:0)+' '+cx+' '+(cy+R)+' A'+rx+' '+R+' 0 0 '+sw+' '+cx+' '+(cy-R)+' Z';
+  return '<svg class="hc-moon" viewBox="0 0 110 110" aria-hidden="true"><defs><radialGradient id="mg" cx=".4" cy=".4" r=".8"><stop offset="0" stop-color="#f1f1f1"/><stop offset="1" stop-color="#8b8b8b"/></radialGradient></defs>'+
+    '<circle cx="55" cy="55" r="52" fill="#060606" stroke="#2b2b2b" stroke-width="3"/><path d="'+d+'" fill="url(#mg)"/></svg>';
+}
+var hicri=document.createElement('article'); hicri.className='h-feed hc'; hicri.setAttribute('role','button'); hicri.tabIndex=0; hicri.setAttribute('aria-label','Hicri takvim: dini günleri aç');
+(function(){
+  var st=''; for(var i=0;i<30;i++){ var z=2+Math.floor(rand(i+5)*3); st+='<i style="left:'+(rand(i+50)*98).toFixed(1)+'%;top:'+(rand(i+90)*98).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;opacity:'+(.35+rand(i+130)*.6).toFixed(2)+'"></i>'; }
+  hicri.innerHTML='<div class="hc-sky">'+st+'</div><div class="f-title hc-t">Hicri Takvim</div>'+moonSVG()+'<div class="hc-n" id="hcN">Yükleniyor…</div><div class="hc-l" id="hcL">&nbsp;</div>';
+})();
+$('hFeeds').appendChild(hicri);
+function loadHicri(){
+  var Y=new Date().getFullYear(), t=todayIso();
+  getDini(Y).then(function(ev){
+    var n=ev.filter(function(e){ return e.iso>=t; })[0];
+    return n?n:getDini(Y+1).then(function(e2){ return e2[0]; });
+  }).then(function(e){
+    $('hcN').textContent=e.n+': '+trDate(e.iso,{day:'numeric',month:'long',weekday:'long'}).replace(/^(\d+ \S+) (\S+)$/,'$1, $2');
+    $('hcL').textContent=(function(n){ return n===0?'Bugün':(n===1?'Yarın':n+' Gün Kaldı'); })(daysLeft(e.iso));
+  }).catch(function(){ $('hcN').textContent='Dini günler alınamadı'; $('hcL').textContent='İnternet bağlantınızı kontrol edin'; });
+}
+loadHicri();
+
+var dYear=new Date().getFullYear(), dOpen=false;
+var CHEV='<svg class="d-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
+function renderDini(){
+  var my=dYear; $('dTitle').textContent='Dini Günler '+my;
+  var box=$('dList'); box.innerHTML='<p class="d-msg">Yükleniyor…</p>';
+  getDini(my).then(function(ev){
+    if(my!==dYear) return;
+    box.innerHTML=''; var t=todayIso(), cur='', card=null, nextEl=null, nextDone=false;
+    ev.forEach(function(e){
+      var mn=trDate(e.iso,{month:'long'});
+      if(mn!==cur){ cur=mn; var h=document.createElement('h2'); h.className='d-month'; h.textContent=mn; box.appendChild(h); card=document.createElement('div'); card.className='d-card'; box.appendChild(card); }
+      var b=document.createElement('button'); b.type='button'; b.className='d-row'; b.setAttribute('aria-expanded','false');
+      var past=e.iso<t; if(past) b.classList.add('past');
+      if(!past&&!nextDone){ nextDone=true; b.classList.add('next'); nextEl=b; }
+      var a=e.iso.split('-'), n=daysLeft(e.iso);
+      b.innerHTML='<span class="d-main"><span class="d-date"><b></b><span class="dm"></span><br><span class="dw"></span></span><span class="d-body"><span class="d-name"></span><span class="d-h"></span><span class="d-left"></span></span>'+CHEV+'</span><span class="d-info"></span>';
+      b.querySelector('b').textContent=a[2];
+      b.querySelector('.dm').textContent=mn;
+      b.querySelector('.dw').textContent=trDate(e.iso,{weekday:'long'});
+      b.querySelector('.d-name').textContent=e.n;
+      b.querySelector('.d-h').textContent=e.h;
+      b.querySelector('.d-left').textContent=leftText(n);
+      b.querySelector('.d-info').textContent=e.i;
+      b.addEventListener('click',function(){ b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true')); });
+      card.appendChild(b);
+    });
+    if(nextEl&&dOpen&&my===new Date().getFullYear()) setTimeout(function(){ try{ nextEl.scrollIntoView({block:'center'}); }catch(e){} },60);
+  }).catch(function(){
+    if(my!==dYear) return;
+    box.innerHTML='<div class="d-msg">Bu yılın dini günleri alınamadı. İnternet bağlantınızı kontrol edin.<br><button class="btn" id="dRetry" type="button">Tekrar dene</button></div>';
+    $('dRetry').addEventListener('click',renderDini);
+  });
+}
+function openDini(){ dOpen=true; dYear=new Date().getFullYear(); $('dini').hidden=false; $('dini').scrollTop=0; renderDini(); }
+function closeDini(){ dOpen=false; $('dini').hidden=true; }
+hicri.addEventListener('click',openDini);
+hicri.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openDini(); } });
+$('dBack').addEventListener('click',closeDini);
+$('dPrev').addEventListener('click',function(){ dYear--; $('dini').scrollTop=0; renderDini(); });
+$('dNext').addEventListener('click',function(){ dYear++; $('dini').scrollTop=0; renderDini(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&dOpen&&$('sv').hidden) closeDini(); });
 
 /* ---------- Konum ---------- */
 var DEF={lat:37.0,lon:35.3213,city:'Adana',def:true};   /* konum izni yoksa Adana (Diyanet verisi) */
@@ -768,7 +967,7 @@ function normTimes(o){
   });
   return ok?t:null;
 }
-var HM=['Muharrem','Safer','Rebîülevvel','Rebîülâhir','Cemâziyelevvel','Cemâziyelâhir','Receb','Şâban','Ramazan','Şevval','Zilkâde','Zilhicce'];
+var HM=HMON;
 function fromDiyanet(today){
   return fetch('https://namazvakti.mtopal.dev/vakitler/'+ILCE).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
     var arr=Array.isArray(j)?j:(j.vakitler||j.data||j.result||[]), row=null, i;
@@ -855,7 +1054,7 @@ function setPlay(st){
 function stopAudio(){
   audio.pause();
   try{ audio.removeAttribute('src'); audio.load(); }catch(e){}
-  audioPage=-1; setPlay('idle');
+  audioPage=-1; setPlay('idle'); seekReset();
 }
 playBtn.addEventListener('click',function(){
   var g=state.g;
@@ -865,10 +1064,21 @@ playBtn.addEventListener('click',function(){
     audio.play().catch(function(){ setPlay('error'); });
     return;
   }
-  audioPage=g; setPlay('loading');
+  audioPage=g; setPlay('loading'); seekReset();
   audio.src=audioUrl(g);
   audio.play().catch(function(){ if(audioPage===g) setPlay('error'); });
 });
+function fmt(t){ if(!isFinite(t)||t<0) return '0:00'; var m=Math.floor(t/60), x=Math.floor(t%60); return m+':'+(x<10?'0':'')+x; }
+var seekEl=$('seek'), seeking=false;
+function seekReset(){ seeking=false; seekEl.value=0; seekEl.disabled=true; $('tcur').textContent='0:00'; $('tdur').textContent='0:00'; }
+function seekMeta(){ if(isFinite(audio.duration)&&audio.duration>0){ seekEl.disabled=false; $('tdur').textContent=fmt(audio.duration); } }
+audio.addEventListener('loadedmetadata',seekMeta); audio.addEventListener('durationchange',seekMeta);
+audio.addEventListener('timeupdate',function(){
+  if(seeking||!isFinite(audio.duration)||!audio.duration) return;
+  seekEl.value=Math.round(audio.currentTime/audio.duration*1000); $('tcur').textContent=fmt(audio.currentTime);
+});
+seekEl.addEventListener('input',function(){ seeking=true; if(isFinite(audio.duration)) $('tcur').textContent=fmt(seekEl.value/1000*audio.duration); });
+seekEl.addEventListener('change',function(){ if(isFinite(audio.duration)&&audio.duration>0) audio.currentTime=seekEl.value/1000*audio.duration; seeking=false; });
 audio.addEventListener('playing',function(){ setPlay('playing'); });
 audio.addEventListener('waiting',function(){ if(!audio.paused) setPlay('loading'); });
 audio.addEventListener('pause',function(){ if(!audio.ended && audioPage>=0 && playBtn.dataset.s!=='error') setPlay('idle'); });

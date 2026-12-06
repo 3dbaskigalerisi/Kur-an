@@ -58,8 +58,8 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 .stage{position:relative;overflow:auto;overscroll-behavior:contain;display:flex;
   padding:10px calc(var(--sr) + 10px) 10px calc(var(--sl) + 10px);
   touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;background:var(--bg)}
-.sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:#fff;border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5);filter:contrast(1.12)}
-.sheet canvas{position:absolute;top:0;display:block;background:#fff}
+.sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:#fff;border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
+.sheet canvas{position:absolute;top:0;display:block;background:#fff;filter:contrast(1.12)}
 .loadbar{position:absolute;left:0;top:0;right:0;height:2px;overflow:hidden;opacity:0;transition:opacity .15s;pointer-events:none}
 .loadbar.on{opacity:1}
 .loadbar::before{content:"";position:absolute;inset:0;width:35%;background:var(--accent);animation:slide 1s ease-in-out infinite}
@@ -290,15 +290,22 @@ function layoutSheet(cv,size,dx,bg){
 var CONTRAST=1.12;
 function paperColor(cv){
   try{
-    var w=cv.width,h=cv.height,m=Math.max(2,Math.round(Math.min(w,h)*0.006)),s=Math.max(3,Math.round(Math.min(w,h)*0.004));
-    var ctx=cv.getContext('2d'),pts=[[m,m],[w-m-s,m],[m,h-m-s],[w-m-s,h-m-s]],r=0,g=0,b=0;
-    pts.forEach(function(pt){
-      var d=ctx.getImageData(pt[0],pt[1],s,s).data,n=d.length/4,R=0,G=0,B=0;
+    var w=cv.width,h=cv.height,ctx=cv.getContext('2d');
+    /* sayfanın en dış kenarı: çerçevenin dışındaki boş kâğıt. Sol/sağ kenar şeritlerinin ortası, üst/alt kenar şeritlerinin ortası */
+    var t=Math.max(2,Math.round(Math.min(w,h)*0.004)), off=Math.max(2,Math.round(Math.min(w,h)*0.004));
+    var boxes=[[off,Math.round(h*0.3),t,Math.round(h*0.4)],[w-off-t,Math.round(h*0.3),t,Math.round(h*0.4)],
+               [Math.round(w*0.3),off,Math.round(w*0.4),t],[Math.round(w*0.3),h-off-t,Math.round(w*0.4),t]];
+    var vals=[];
+    boxes.forEach(function(b){
+      var d=ctx.getImageData(b[0],b[1],b[2],b[3]).data,n=d.length/4,R=0,G=0,B=0;
       for(var i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];}
-      r+=R/n;g+=G/n;b+=B/n;
+      vals.push([R/n,G/n,B/n]);
     });
-    function f(v){ return Math.max(0,Math.min(255,Math.round(v/4))); }
-    return 'rgb('+f(r)+','+f(g)+','+f(b)+')';
+    /* en açık olanı al: kenarda gölge/çizgi varsa o şerit daha koyu çıkar */
+    vals.sort(function(a,b){return (b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]);});
+    var c=vals[0];
+    function f(v){ v=(v/255-0.5)*CONTRAST+0.5; return Math.max(0,Math.min(255,Math.round(v*255))); }
+    return 'rgb('+f(c[0])+','+f(c[1])+','+f(c[2])+')';
   }catch(e){ return '#fff'; }
 }
 var lastZ=1;

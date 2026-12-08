@@ -279,7 +279,7 @@ body.reading .otk.gizli{opacity:0;pointer-events:none}
 .otk input[type=range]{width:90px;height:24px;margin:0;accent-color:var(--accent)}
 .otk .hz{min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
 /* Ana ekran: kilit desteklenmezse yan çevrilince içerik döndürülüp dikey gösterilir */
-html.rotL body,html.rotR body{position:fixed;left:0;top:0;width:var(--rw,100vh);height:var(--rh,100vw);overflow:hidden;transform-origin:0 0}
+html.rotL body,html.rotR body{transition:none!important;position:fixed;left:0;top:0;width:var(--rw,100vh);height:var(--rh,100vw);overflow:hidden;transform-origin:0 0}
 html.rotL body{transform:rotate(-90deg) translateX(-100%);--st:env(safe-area-inset-left,0px);--sb:env(safe-area-inset-right,0px);--sl:env(safe-area-inset-bottom,0px);--sr:env(safe-area-inset-top,0px)}
 html.rotR body{transform:rotate(90deg) translateY(-100%);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px);--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px)}
 /* Otomatik kaydırmada sayfalar alt alta akar */
@@ -2689,7 +2689,9 @@ var rotCls='';
 function homeRot(){
   var r=document.documentElement, cls='', W=window.innerWidth, H=window.innerHeight;
   var touch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||(navigator.maxTouchPoints>0);
-  if(!home.hidden && touch && W>H && H<820){
+  var land=W>H;
+  try{ if(typeof window.orientation==='number') land=Math.abs(window.orientation)===90; else if(screen.orientation&&screen.orientation.type) land=screen.orientation.type.indexOf('landscape')===0; }catch(x){}
+  if(!home.hidden && touch && land && Math.min(W,H)<820){
     var a=0; try{ a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(+window.orientation||0); }catch(x){}
     a=((a%360)+360)%360;
     cls=a===270?'rotR':'rotL';
@@ -2709,7 +2711,7 @@ function applyOrient(){
 }
 new MutationObserver(applyOrient).observe(home,{attributes:true,attributeFilter:['hidden']});
 window.addEventListener('resize',homeRot);
-function homeRotLater(){ [0,120,350,700].forEach(function(d){ setTimeout(homeRot,d); }); }
+function homeRotLater(){ homeRot(); requestAnimationFrame(homeRot); [60,200,500].forEach(function(d){ setTimeout(homeRot,d); }); }
 window.addEventListener('orientationchange',homeRotLater);
 try{ screen.orientation.addEventListener('change',homeRotLater); }catch(e){}
 try{ matchMedia('(orientation:landscape)').addEventListener('change',homeRotLater); }catch(e){}
@@ -2988,19 +2990,28 @@ async function zoomToggle(cx,cy){
 /* Parmakla (çimdik) yakınlaştırılmış sayfa kaydırılamaz; otomatik kaydırma için uygulama içi yakınlaştırmaya çevir */
 async function pinchToApp(){
   if(dtBusy) return; dtBusy=true;
+  var ok=false;
   try{
     var vv=window.visualViewport, sc=vv.scale, r=sheet.getBoundingClientRect();
-    var fx=r.width?((vv.offsetLeft+vv.width/2)-r.left)/r.width:.5, fy=r.height?(vv.offsetTop-r.top)/r.height:0;
-    fx=Math.max(0,Math.min(1,fx)); fy=Math.max(0,Math.min(1,fy));
+    /* ekranda şu an görünen bölgenin sayfadaki yeri (oran olarak) */
+    var fx=r.width?((vv.offsetLeft+vv.width/2)-r.left)/r.width:.5;
+    var ft=r.height?(vv.offsetTop-r.top)/r.height:0;
+    fx=Math.max(0,Math.min(1,fx)); ft=Math.max(0,Math.min(1,ft));
     zf=Math.max(2,Math.min(3,Math.round(sc)));
     resetZoom();
-    await new Promise(function(res){ setTimeout(res,350); });
-    loading(true);
-    await render(state.g,true);
-    stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-stage.clientWidth/2);
-    stage.scrollTop=Math.max(0,sheet.offsetTop+fy*sheet.offsetHeight-10);
+    /* yakınlaştırma gerçekten sıfırlanana kadar bekle */
+    for(var i=0;i<30 && vv.scale>1.02;i++){ await new Promise(function(res){ setTimeout(res,100); }); }
+    if(vv.scale<=1.02){
+      await new Promise(function(res){ setTimeout(res,150); });
+      loading(true);
+      await render(state.g,true);
+      stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-stage.clientWidth/2);
+      stage.scrollTop=Math.max(0,sheet.offsetTop+ft*sheet.offsetHeight-10);
+      ok=true;
+    } else { zf=1; }
   }catch(e){}
   loading(false); dtBusy=false;
+  if(!ok) otkStop();   /* sıfırlanamadıysa sayfa atlamasın, dursun */
 }
 stage.addEventListener('touchend',function(e){
   if(multi||e.touches.length>0||e.changedTouches.length!==1) return;

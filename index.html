@@ -269,7 +269,7 @@ body.reading .top,body.reading .bottom{display:none}
 body.reading .exit{display:grid}
 .exit{left:0;top:0;right:auto;bottom:auto;transform-origin:0 0;transition:opacity .25s;will-change:transform}
 body.reading .exit.gizli{opacity:0;pointer-events:none}
-.otk{display:none;position:fixed;z-index:31;top:calc(var(--st) + 10px);right:calc(var(--sr) + 10px);align-items:center;gap:6px;
+.otk{display:none;position:fixed;z-index:31;left:0;top:0;right:auto;transform-origin:0 0;will-change:transform;align-items:center;gap:6px;
   padding:5px 8px;border-radius:24px;background:rgba(18,36,48,.78);color:var(--text);border:1px solid rgba(255,255,255,.14);
   opacity:.8;transition:opacity .25s;font-size:13px}
 body.reading .otk{display:flex}
@@ -2688,8 +2688,8 @@ var rotCls='';
 /* Kilit çalışmazsa (iOS, tarayıcı sekmesi): telefon yan çevrilince ana ekran döndürülerek dikey kalır */
 function homeRot(){
   var r=document.documentElement, cls='', W=window.innerWidth, H=window.innerHeight;
-  var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
-  if(!home.hidden && touch && W>H && H<600){
+  var touch=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||(navigator.maxTouchPoints>0);
+  if(!home.hidden && touch && W>H && H<820){
     var a=0; try{ a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(+window.orientation||0); }catch(x){}
     a=((a%360)+360)%360;
     cls=a===270?'rotR':'rotL';
@@ -2709,8 +2709,10 @@ function applyOrient(){
 }
 new MutationObserver(applyOrient).observe(home,{attributes:true,attributeFilter:['hidden']});
 window.addEventListener('resize',homeRot);
-window.addEventListener('orientationchange',function(){ setTimeout(homeRot,150); });
-try{ screen.orientation.addEventListener('change',function(){ setTimeout(homeRot,50); }); }catch(e){}
+function homeRotLater(){ [0,120,350,700].forEach(function(d){ setTimeout(homeRot,d); }); }
+window.addEventListener('orientationchange',homeRotLater);
+try{ screen.orientation.addEventListener('change',homeRotLater); }catch(e){}
+try{ matchMedia('(orientation:landscape)').addEventListener('change',homeRotLater); }catch(e){}
 applyOrient();
 
 /* ---------- Menü ---------- */
@@ -2793,6 +2795,7 @@ function goEdge(next){
   if(edgeBusy) return;
   var g=state.g+(next?1:-1); if(g<0||g>MAX) return;
   edgeBusy=true;
+  var keepL=stage.scrollLeft;
   go(g);
   var tries=0;
   (function wait(){
@@ -2800,6 +2803,7 @@ function goEdge(next){
     if(++tries>60||done){
       setTimeout(function(){
         stage.scrollTop=next?0:stage.scrollHeight;
+        if(zf>1) stage.scrollLeft=keepL;
         edgeBusy=false;
       },120);
     } else setTimeout(wait,50);
@@ -2907,6 +2911,9 @@ function otkTick(t){
   var dt=otk.last?Math.min(0.1,(t-otk.last)/1000):0; otk.last=t;
   if(ak){ akisTick(dt); if(!otk.on) return; }
   else if(!edgeBusy && !dtBusy){
+    var vvz=window.visualViewport;
+    if(vvz && vvz.scale>1.05){ pinchToApp(); }
+    else{
     var max=stage.scrollHeight-stage.clientHeight;
     if(max>4 && stage.scrollTop<max-1){
       otk.acc+=otkPxSn()*dt;
@@ -2914,6 +2921,7 @@ function otkTick(t){
     } else if(state.g<MAX){
       goEdge(true);
     } else { otkStop(); return; }
+    }
   }
   otk.raf=requestAnimationFrame(otkTick);
 }
@@ -2932,8 +2940,26 @@ $('otkHiz').addEventListener('input',function(){
 stage.addEventListener('touchstart',function(e){ if(otk.on && e.touches.length>1) otkStop(); },{passive:true});
 document.addEventListener('keydown',function(e){ if(otk.on && (e.key==='Escape')) otkStop(); });
 /* tam ekrandan çıkınca dursun; dokununca panel çıkış düğmesiyle birlikte gizlenir/gelir */
+/* Oynat paneli: sayfa yakınlaşsa da ekranın sağ üst köşesinde, sabit boyutta kalsın */
+var probe=document.createElement('div');
+probe.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:var(--st) var(--sr) 0 0';
+document.body.appendChild(probe);
+function placeOtk(){
+  var el=$('otk'); if(!state.reading) return;
+  var w=el.offsetWidth; if(!w) return;
+  var cs=getComputedStyle(probe), st=parseFloat(cs.paddingTop)||0, sr=parseFloat(cs.paddingRight)||0;
+  var vv=window.visualViewport, sc=vv?vv.scale:1, W=vv?vv.width:window.innerWidth;
+  var ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0;
+  var x=ox+W-(w+sr+10)/sc, y=oy+(st+10)/sc;
+  el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+(1/sc).toFixed(4)+')';
+}
+var otRaf=0;
+function placeOtkSoon(){ if(otRaf) return; otRaf=requestAnimationFrame(function(){ otRaf=0; placeOtk(); }); }
+if(window.visualViewport){ window.visualViewport.addEventListener('resize',placeOtkSoon); window.visualViewport.addEventListener('scroll',placeOtkSoon); }
+window.addEventListener('resize',placeOtkSoon);
+window.addEventListener('orientationchange',function(){ setTimeout(placeOtk,300); });
 var _setReading2=setReading;
-setReading=function(on){ _setReading2(on); if(!on) otkStop(); $('otk').classList.remove('gizli'); };
+setReading=function(on){ _setReading2(on); if(!on) otkStop(); $('otk').classList.remove('gizli'); placeOtk(); setTimeout(placeOtk,300); };
 document.addEventListener('click',function(e){
   if(!state.reading) return;
   if(e.target.closest && e.target.closest('#otk,#btnExit,.menu,.md,.ov,.home')) return;
@@ -2956,6 +2982,23 @@ async function zoomToggle(cx,cy){
       stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-stage.clientWidth/2);
       stage.scrollTop=Math.max(0,sheet.offsetTop+fy*sheet.offsetHeight-stage.clientHeight/2);
     }
+  }catch(e){}
+  loading(false); dtBusy=false;
+}
+/* Parmakla (çimdik) yakınlaştırılmış sayfa kaydırılamaz; otomatik kaydırma için uygulama içi yakınlaştırmaya çevir */
+async function pinchToApp(){
+  if(dtBusy) return; dtBusy=true;
+  try{
+    var vv=window.visualViewport, sc=vv.scale, r=sheet.getBoundingClientRect();
+    var fx=r.width?((vv.offsetLeft+vv.width/2)-r.left)/r.width:.5, fy=r.height?(vv.offsetTop-r.top)/r.height:0;
+    fx=Math.max(0,Math.min(1,fx)); fy=Math.max(0,Math.min(1,fy));
+    zf=Math.max(2,Math.min(3,Math.round(sc)));
+    resetZoom();
+    await new Promise(function(res){ setTimeout(res,350); });
+    loading(true);
+    await render(state.g,true);
+    stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-stage.clientWidth/2);
+    stage.scrollTop=Math.max(0,sheet.offsetTop+fy*sheet.offsetHeight-10);
   }catch(e){}
   loading(false); dtBusy=false;
 }

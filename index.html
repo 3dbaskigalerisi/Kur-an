@@ -2989,7 +2989,7 @@ async function zoomToggle(cx,cy){
 }
 /* Parmakla (çimdik) yakınlaştırılmış sayfa kaydırılamaz; otomatik kaydırma için uygulama içi yakınlaştırmaya çevir */
 async function pinchToApp(){
-  if(dtBusy) return; dtBusy=true; noZR=true;
+  if(dtBusy) return; dtBusy=true; noZR=true; holdUntil=Date.now()+60000;
   var ok=false;
   try{
     var vv=window.visualViewport, sc=vv.scale, r=sheet.getBoundingClientRect();
@@ -3015,7 +3015,7 @@ async function pinchToApp(){
       ok=true;
     } else { zf=1; }
   }catch(e){}
-  loading(false); lastZ=1; noZR=false; dtBusy=false;
+  loading(false); lastZ=1; noZR=false; holdUntil=Date.now()+1500; dtBusy=false;
   if(!ok) otkStop();   /* sıfırlanamadıysa sayfa atlamasın, dursun */
 }
 stage.addEventListener('touchend',function(e){
@@ -3049,9 +3049,11 @@ function resetScroll(){
   try{ window.scrollTo(0,0); document.documentElement.scrollLeft=0; document.body.scrollLeft=0; }catch(e){}
   stage.scrollLeft=0; stage.scrollTop=0;
 }
+var holdUntil=0;   /* otomatik kaydırma için yakınlaştırma çevrilirken konumu sıfırlama */
 function relayout(force){
   clearTimeout(rt); clearTimeout(rt2);
   rt=setTimeout(function(){
+    if(!force && Date.now()<holdUntil) return;
     var vv=window.visualViewport;
     if(vv && vv.scale>1.01){ if(!force) return; resetZoom(); }
     resetScroll();

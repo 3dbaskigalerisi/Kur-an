@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1a22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,7 +57,7 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 /* Sayfa alanı */
 .stage{position:relative;overflow:auto;overscroll-behavior:contain;display:flex;
   padding:10px calc(var(--sr) + 10px) 10px calc(var(--sl) + 10px);
-  touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none;background:var(--bg)}
+  touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;background:var(--bg)}
 .sheet{margin:auto;flex:none;line-height:0;position:relative;overflow:hidden;background:#fff;border-radius:2px;box-shadow:0 10px 36px rgba(0,0,0,.5)}
 .sheet::before{content:"";position:absolute;inset:0;background:#fff}
 .sheet canvas{position:absolute;top:0;display:block;background:#fff;filter:contrast(1.12);z-index:1}
@@ -2994,10 +2994,10 @@ async function pinchToApp(){
   try{
     var vv=window.visualViewport, sc=vv.scale, r=sheet.getBoundingClientRect();
     /* ekranda şu an görünen bölgenin sayfadaki yeri (oran olarak) */
-    var fx=r.width?((vv.offsetLeft+vv.width/2)-r.left)/r.width:.5;
+    var fx=r.width?(vv.offsetLeft-r.left)/r.width:0;   /* görünen bölgenin sol kenarı */
     var ft=r.height?(vv.offsetTop-r.top)/r.height:0;
     fx=Math.max(0,Math.min(1,fx)); ft=Math.max(0,Math.min(1,ft));
-    zf=Math.max(2,Math.min(3,Math.round(sc)));
+    zf=Math.max(1.1,Math.min(4,Math.round(sc*20)/20));   /* senin yakınlaştırma oranın aynen korunur */
     resetZoom();
     /* yakınlaştırma gerçekten sıfırlanana kadar bekle */
     for(var i=0;i<30 && vv.scale>1.02;i++){ await new Promise(function(res){ setTimeout(res,100); }); }
@@ -3006,7 +3006,7 @@ async function pinchToApp(){
       loading(true);
       await render(state.g,true);
       var put=function(){
-        stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-stage.clientWidth/2);
+        stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-10);
         stage.scrollTop=Math.max(0,sheet.offsetTop+ft*sheet.offsetHeight-10);
       };
       put();
@@ -3025,6 +3025,42 @@ stage.addEventListener('touchend',function(e){
   if(dtT&&now-dtT<350&&Math.abs(t.clientX-dtX)<40&&Math.abs(t.clientY-dtY)<40){ dtT=0; zoomToggle(t.clientX,t.clientY); }
   else{ dtT=now; dtX=t.clientX; dtY=t.clientY; }
 },{passive:true});
+/* İki parmakla büyütme: tarayıcı değil, yalnızca sayfa kendi içinde büyür (üst/alt çubuklar yerinde kalır) */
+var pz=null;
+document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
+document.addEventListener('gesturechange',function(e){ e.preventDefault(); });
+stage.addEventListener('touchstart',function(e){
+  if(e.touches.length!==2||dtBusy||!sheet.firstChild) return;
+  var a=e.touches[0], b=e.touches[1], r=sheet.getBoundingClientRect();
+  pz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1, cx:(a.clientX+b.clientX)/2, cy:(a.clientY+b.clientY)/2, z0:zf, k:1, r:r};
+  sheet.style.transformOrigin=(pz.cx-r.left)+'px '+(pz.cy-r.top)+'px';
+},{passive:true});
+stage.addEventListener('touchmove',function(e){
+  if(!pz||e.touches.length!==2) return;
+  e.preventDefault();
+  var a=e.touches[0], b=e.touches[1], d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1;
+  var k=d/pz.d; k=Math.max(1/pz.z0,Math.min(4/pz.z0,k)); pz.k=k;
+  sheet.style.transform='scale('+k.toFixed(3)+')';
+},{passive:false});
+function pzEnd(){
+  if(!pz) return; var p=pz; pz=null;
+  sheet.style.transform=''; sheet.style.transformOrigin='';
+  var nz=Math.max(1,Math.min(4,p.z0*p.k)); if(nz<1.05) nz=1; nz=Math.round(nz*20)/20;
+  if(Math.abs(nz-zf)<0.03) return;
+  var fx=p.r.width?(p.cx-p.r.left)/p.r.width:.5, fy=p.r.height?(p.cy-p.r.top)/p.r.height:.5;
+  fx=Math.max(0,Math.min(1,fx)); fy=Math.max(0,Math.min(1,fy));
+  var sr=stage.getBoundingClientRect(), ox=p.cx-sr.left, oy=p.cy-sr.top;
+  dtBusy=true; zf=nz; loading(true);
+  render(state.g,true).then(function(){
+    if(zf===1){ stage.scrollLeft=0; stage.scrollTop=0; }
+    else{
+      stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-ox);
+      stage.scrollTop=Math.max(0,sheet.offsetTop+fy*sheet.offsetHeight-oy);
+    }
+  }).catch(function(){}).then(function(){ loading(false); dtBusy=false; });
+}
+stage.addEventListener('touchend',function(e){ if(pz && e.touches.length<2) pzEnd(); },{passive:true});
+stage.addEventListener('touchcancel',function(){ if(pz){ pz=null; sheet.style.transform=''; sheet.style.transformOrigin=''; } },{passive:true});
 document.addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();
   if(tag==='input') return;

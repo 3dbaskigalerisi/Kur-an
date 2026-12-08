@@ -2989,7 +2989,7 @@ async function zoomToggle(cx,cy){
 }
 /* Parmakla (çimdik) yakınlaştırılmış sayfa kaydırılamaz; otomatik kaydırma için uygulama içi yakınlaştırmaya çevir */
 async function pinchToApp(){
-  if(dtBusy) return; dtBusy=true;
+  if(dtBusy) return; dtBusy=true; noZR=true;
   var ok=false;
   try{
     var vv=window.visualViewport, sc=vv.scale, r=sheet.getBoundingClientRect();
@@ -3005,12 +3005,17 @@ async function pinchToApp(){
       await new Promise(function(res){ setTimeout(res,150); });
       loading(true);
       await render(state.g,true);
-      stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-stage.clientWidth/2);
-      stage.scrollTop=Math.max(0,sheet.offsetTop+ft*sheet.offsetHeight-10);
+      var put=function(){
+        stage.scrollLeft=Math.max(0,sheet.offsetLeft+fx*sheet.offsetWidth-stage.clientWidth/2);
+        stage.scrollTop=Math.max(0,sheet.offsetTop+ft*sheet.offsetHeight-10);
+      };
+      put();
+      await new Promise(function(res){ setTimeout(res,450); });   /* geç gelen yeniden çizimler konumu bozmasın */
+      put();
       ok=true;
     } else { zf=1; }
   }catch(e){}
-  loading(false); dtBusy=false;
+  loading(false); lastZ=1; noZR=false; dtBusy=false;
   if(!ok) otkStop();   /* sıfırlanamadıysa sayfa atlamasın, dursun */
 }
 stage.addEventListener('touchend',function(e){
@@ -3056,12 +3061,12 @@ function relayout(force){
   },force?250:200);
   if(force){ rt2=setTimeout(function(){ resetScroll(); lastW=stage.clientWidth; lastH=stage.clientHeight; render(state.g); },800); }
 }
-var zt=null;
+var zt=null, noZR=false;
 if(window.visualViewport) window.visualViewport.addEventListener('resize',function(){
   clearTimeout(zt);
   zt=setTimeout(function(){           /* yakınlaştırma bitince sayfayı o ölçekte yeniden, keskin çiz */
     var z=window.visualViewport.scale;
-    if(Math.abs(z-lastZ)>0.15) render(state.g,true);
+    if(!noZR && Math.abs(z-lastZ)>0.15) render(state.g,true);
   },300);
 });
 window.addEventListener('resize',function(){ relayout(false); });

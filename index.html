@@ -267,6 +267,17 @@ html,body,.top,.bottom,.stage,button{touch-action:manipulation;-webkit-touch-cal
 .exit:active{opacity:1}
 body.reading .top,body.reading .bottom{display:none}
 body.reading .exit{display:grid}
+.exit{left:0;top:0;right:auto;bottom:auto;transform-origin:0 0;transition:opacity .25s;will-change:transform}
+body.reading .exit.gizli{opacity:0;pointer-events:none}
+.otk{display:none;position:fixed;z-index:31;top:calc(var(--st) + 10px);right:calc(var(--sr) + 10px);align-items:center;gap:6px;
+  padding:5px 8px;border-radius:24px;background:rgba(18,36,48,.78);color:var(--text);border:1px solid rgba(255,255,255,.14);
+  opacity:.8;transition:opacity .25s;font-size:13px}
+body.reading .otk{display:flex}
+body.reading .otk.gizli{opacity:0;pointer-events:none}
+.otk button{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:inherit}
+.otk svg{width:20px;height:20px}
+.otk input[type=range]{width:90px;height:24px;margin:0;accent-color:var(--accent)}
+.otk .hz{min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
 body.reading .app{grid-template-rows:minmax(0,1fr)}
 body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var(--sb) + 2px) calc(var(--sl) + 2px)}
 
@@ -725,6 +736,14 @@ body.reading .stage{padding:calc(var(--st) + 2px) calc(var(--sr) + 2px) calc(var
 <button class="exit" id="btnExit" aria-label="Tam ekrandan çık">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
 </button>
+
+<div class="otk" id="otk" role="group" aria-label="Otomatik kaydırma">
+  <button type="button" id="otkPlay" aria-label="Otomatik kaydırmayı başlat">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path id="otkIc" d="M8 5v14l11-7z"/></svg>
+  </button>
+  <input type="range" id="otkHiz" min="1" max="10" step="1" value="3" aria-label="Kaydırma hızı">
+  <span class="hz" id="otkHz">3</span>
+</div>
 
 <div class="sv" id="sv" data-k="ayet" hidden role="dialog" aria-modal="true" aria-label="Hikâye">
   <div class="sv-bg"></div>
@@ -2632,6 +2651,39 @@ function setReading(on){
 $('btnFull').addEventListener('click',function(){ setReading(true); });
 $('btnExit').addEventListener('click',function(){ setReading(false); });
 
+/* Çıkış düğmesi: sayfa yakınlaşsa da ekranda sabit boyutta, sağ altta kalsın */
+function placeExit(){
+  var el=$('btnExit'); if(!state.reading) return;
+  var vv=window.visualViewport, sc=vv?vv.scale:1, W=vv?vv.width:window.innerWidth, H=vv?vv.height:window.innerHeight;
+  var ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0, m=16;
+  var x=ox+W-(44+m)/sc, y=oy+H-(44+m)/sc;
+  el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+(1/sc).toFixed(4)+')';
+}
+var exRaf=0;
+function placeExitSoon(){ if(exRaf) return; exRaf=requestAnimationFrame(function(){ exRaf=0; placeExit(); }); }
+if(window.visualViewport){ window.visualViewport.addEventListener('resize',placeExitSoon); window.visualViewport.addEventListener('scroll',placeExitSoon); }
+window.addEventListener('resize',placeExitSoon);
+window.addEventListener('orientationchange',function(){ setTimeout(placeExit,300); });
+/* Ekrana dokununca düğme gizlenir, tekrar dokununca geri gelir */
+document.addEventListener('click',function(e){
+  if(!state.reading) return;
+  if(e.target.closest && e.target.closest('#btnExit')) return;
+  if(e.target.closest && e.target.closest('.menu,.md,.ov,.home')) return;
+  $('btnExit').classList.toggle('gizli');
+});
+var _setReading=setReading;
+setReading=function(on){ _setReading(on); $('btnExit').classList.remove('gizli'); placeExit(); };
+
+/* Ana ekran dikey kilitli; Kur'an okurken serbest */
+function applyOrient(){
+  try{
+    var o=screen.orientation; if(!o||!o.lock) return;
+    if(!home.hidden){ o.lock('portrait').catch(function(){}); } else { o.unlock(); }
+  }catch(e){}
+}
+new MutationObserver(applyOrient).observe(home,{attributes:true,attributeFilter:['hidden']});
+applyOrient();
+
 /* ---------- Menü ---------- */
 var menu=$('menu');
 function openMenu(){ menu.hidden=false; updateUI(); $('cuzDetail').hidden=true; var pb=menu.querySelector('.panel-body'); if(pb) pb.scrollTop=0; }
@@ -2704,6 +2756,92 @@ stage.addEventListener('touchend',function(e){
     turn(state.dir==='mushaf'?right:!right);
   }
 },{passive:true});
+/* Yatay ekranda sürekli kaydırma: sayfanın sonunda aşağı kaydırmaya devam edince sonraki sayfa,
+   başında yukarı kaydırınca önceki sayfanın sonu gelir. */
+var edgeBusy=false, edgeY=0, edgeT=0, edgeStartTop=0, edgeStartMax=0;
+function scrollable(){ return stage.scrollHeight>stage.clientHeight+4; }
+function goEdge(next){
+  if(edgeBusy) return;
+  var g=state.g+(next?1:-1); if(g<0||g>MAX) return;
+  edgeBusy=true;
+  go(g);
+  var tries=0;
+  (function wait(){
+    var done=!$('loadbar').classList.contains('on') && sheet.firstChild;
+    if(++tries>60||done){
+      setTimeout(function(){
+        stage.scrollTop=next?0:stage.scrollHeight;
+        edgeBusy=false;
+      },120);
+    } else setTimeout(wait,50);
+  })();
+}
+stage.addEventListener('touchstart',function(e){
+  if(e.touches.length!==1) return;
+  edgeY=e.touches[0].clientY; edgeT=Date.now();
+  edgeStartTop=stage.scrollTop; edgeStartMax=stage.scrollHeight-stage.clientHeight;
+},{passive:true});
+stage.addEventListener('touchend',function(e){
+  if(multi||zf>1||edgeBusy||!scrollable()) return;
+  var vv=window.visualViewport; if(vv && vv.scale>1.05) return;
+  var t=e.changedTouches[0], dy=t.clientY-edgeY, dx=t.clientX-tx;
+  if(Math.abs(dy)<60||Math.abs(dy)<Math.abs(dx)*1.5) return;
+  var atBottom=stage.scrollTop>=edgeStartMax-3 && edgeStartTop>=edgeStartMax-3;
+  var atTop=stage.scrollTop<=3 && edgeStartTop<=3;
+  if(dy<0 && atBottom) goEdge(true);
+  else if(dy>0 && atTop) goEdge(false);
+},{passive:true});
+stage.addEventListener('wheel',function(e){
+  if(edgeBusy||zf>1||!scrollable()) return;
+  if(e.deltaY>0 && stage.scrollTop>=stage.scrollHeight-stage.clientHeight-2) goEdge(true);
+  else if(e.deltaY<0 && stage.scrollTop<=1) goEdge(false);
+},{passive:true});
+
+/* Otomatik kaydırma: okuma hızına göre sayfa yavaşça aşağı akar */
+var otk={on:false,raf:0,last:0,acc:0,hiz:+(localStorage.getItem('kuran:otkhiz')||3)};
+(function(){ var r=$('otkHiz'); r.value=otk.hiz; $('otkHz').textContent=otk.hiz; })();
+function otkPxSn(){ return 6+otk.hiz*7; }   /* 1 → 13 px/sn ... 10 → 76 px/sn */
+function otkIcon(){
+  $('otkIc').setAttribute('d', otk.on?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z');
+  $('otkPlay').setAttribute('aria-label', otk.on?'Otomatik kaydırmayı durdur':'Otomatik kaydırmayı başlat');
+}
+function otkStop(){ otk.on=false; cancelAnimationFrame(otk.raf); otk.raf=0; otkIcon(); }
+function otkTick(t){
+  if(!otk.on) return;
+  var dt=otk.last?Math.min(0.1,(t-otk.last)/1000):0; otk.last=t;
+  if(!edgeBusy && !dtBusy){
+    var max=stage.scrollHeight-stage.clientHeight;
+    if(max>4 && stage.scrollTop<max-1){
+      otk.acc+=otkPxSn()*dt;
+      if(otk.acc>=1){ var d=Math.floor(otk.acc); otk.acc-=d; stage.scrollTop=Math.min(max,stage.scrollTop+d); }
+    } else if(state.g<MAX){
+      goEdge(true);
+    } else { otkStop(); return; }
+  }
+  otk.raf=requestAnimationFrame(otkTick);
+}
+function otkStart(){
+  if(otk.on) return;
+  otk.on=true; otk.last=0; otk.acc=0; otkIcon();
+  otk.raf=requestAnimationFrame(otkTick);
+}
+$('otkPlay').addEventListener('click',function(e){ e.stopPropagation(); if(otk.on) otkStop(); else otkStart(); });
+$('otkHiz').addEventListener('input',function(){
+  otk.hiz=+this.value; $('otkHz').textContent=otk.hiz;
+  try{ localStorage.setItem('kuran:otkhiz',String(otk.hiz)); }catch(e){}
+});
+/* kullanıcı sayfayı parmağıyla tutarsa otomatik kaydırma durur */
+stage.addEventListener('touchstart',function(e){ if(otk.on && e.touches.length>1) otkStop(); },{passive:true});
+document.addEventListener('keydown',function(e){ if(otk.on && (e.key==='Escape')) otkStop(); });
+/* tam ekrandan çıkınca dursun; dokununca panel çıkış düğmesiyle birlikte gizlenir/gelir */
+var _setReading2=setReading;
+setReading=function(on){ _setReading2(on); if(!on) otkStop(); $('otk').classList.remove('gizli'); };
+document.addEventListener('click',function(e){
+  if(!state.reading) return;
+  if(e.target.closest && e.target.closest('#otk,#btnExit,.menu,.md,.ov,.home')) return;
+  $('otk').classList.toggle('gizli',$('btnExit').classList.contains('gizli'));
+});
+
 /* Tek parmakla çift dokunma: sayfayı yakınlaştır / uzaklaştır (iki parmakla büyütme de çalışmaya devam eder) */
 var dtT=0, dtX=0, dtY=0, dtBusy=false;
 async function zoomToggle(cx,cy){
